@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ритм · Запись на тренировку</title>
+<style>
+*{box-sizing:border-box}html{background:#f5f4ed;color:#193932;font:16px Arial,sans-serif}body{max-width:1152px;margin:0 auto;padding:0 36px 22px}
+header,footer,.row,.days,.lesson,nav,.brand,.ticket{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:20px 0}.brand{font-size:28px;font-weight:800;letter-spacing:-1.4px}.brand svg{width:48px;height:30px}
+header small{font-size:14px;margin-right:auto;padding-left:4px}h1,h2,p{margin:0}h1{font:normal 47px/1.1 Georgia,serif;letter-spacing:-1.3px}
+h2{font-size:21px;letter-spacing:-.55px}small{font-size:14px}a{color:inherit}button{font:inherit;cursor:pointer;border:0}
+.hero{overflow:hidden;position:relative;background:#174c43;color:#fffcf2;border-radius:18px;padding:28px 32px}
+.hero p{color:#dfedbf;margin-top:10px}.hero svg{position:absolute;right:0;top:0;height:100%;width:45%;opacity:.85}
+.shell{display:grid;grid-template-columns:1.35fr 1fr;gap:30px;margin-top:26px}.days{gap:6px;margin-top:17px}
+.days a{text-decoration:none;flex:1;padding:12px 2px;border-radius:9px;background:#e7ebe1;text-align:center;font-size:14px}
+.days a[aria-current],.lesson[aria-current] b{background:#184c43;color:white}.lessons{margin-top:15px;display:grid;gap:8px}
+.lesson{padding:15px 16px;border-radius:12px;background:#fff;border:1px solid #dfe4da;text-decoration:none;min-height:78px}
+.lesson:hover,.days a:hover{outline:2px solid #6b8c70}.lesson[aria-current]{background:#e4eed0;border-color:#55784e}
+.lesson strong{font-size:19px;min-width:57px}.lesson span{margin-right:auto;font-size:17px;font-weight:600}
+.lesson small,.ticket small{display:block;margin-top:5px;font-weight:400;color:#46605a}.lesson b{padding:7px 10px;background:#eff2ec;border-radius:20px;font-size:13px;font-weight:500}
+.info{background:white;border-radius:16px;padding:24px;border:1px solid #dfe4da;align-self:start}.info h2{margin-top:12px;font:normal 32px/1.1 Georgia,serif}
+.kicker{font-size:12px;font-weight:bold;letter-spacing:1.3px;text-transform:uppercase;color:#356358}
+dl{margin:12px 0}dl div{display:grid;grid-template-columns:26% 1fr;border-top:1px solid #ecece5;padding:10px 0;font-size:15px}
+dd{margin:0;font-weight:500}dt{color:#50675f}summary{cursor:pointer;font-weight:bold;padding:13px 0}
+.rate{background:#fcf0de;padding:13px 15px;border-radius:10px;line-height:1.45;margin-bottom:10px;font-size:15px}
+.rate strong{font-size:23px;display:block}.rate div{margin-top:2px}.terms{font-size:14px}
+.primary{background:#164e42;color:white;font-weight:600;border-radius:10px;width:100%;padding:14px;margin-top:10px}.primary:hover{background:#10382e}
+.alt{width:100%;margin-top:10px;background:none;color:#355a50;text-decoration:underline;font-size:14px}
+.notice,.ticket{margin-top:16px;border-radius:10px;padding:12px 15px;background:#f9e9c6}.ticket{background:#e3edd3}.ticket .alt{width:auto;margin:0}footer{font-size:13px;color:#50675f;border-top:1px solid #d3dbd2;margin-top:22px;padding:16px 0}
+[role=status]:empty{display:none}:focus-visible{outline:3px solid #b77c12;outline-offset:3px}
+@media(max-width:850px){body{padding:0 16px}.shell{grid-template-columns:1fr;gap:18px}.hero svg{opacity:.22}.hero{padding:23px 17px}.hero h1{font-size:36px}header small{display:none}.days{gap:4px}.days a{font-size:13px}.lesson{padding:12px 9px;gap:6px}.lesson span{font-size:15px}.lesson strong{min-width:48px;font-size:16px}.lesson b{padding:6px;font-size:12px}.info{padding:18px}footer{display:block;line-height:1.8}footer span{display:block}.ticket{flex-wrap:wrap}}
+</style></head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 48 30" fill="none" stroke="#194e44" stroke-width="5" stroke-linecap="round" aria-hidden="true"><path d="M3 24L14 6M14 24L25 6M25 24L36 6M36 24L45 10"/></svg>РИТМ</div><small>Студия движения</small><a href="#mine">Мои записи</a></header>
+<section class="hero"><svg viewBox="0 0 460 130" preserveAspectRatio="none" aria-hidden="true"><defs><path id="arc" d="M-30 180 Q70 -50 210 61 T480 0"/></defs>
+<g stroke="#d6ee94" stroke-width="2" fill="none">{% for d in "123456789abcdef" %}<use href="#arc" transform="translate({% widthratio forloop.counter 1 8 %} -{% widthratio forloop.counter 1 5 %})"/>{% endfor %}</g></svg>
+<h1>Выберите тренировку</h1><p>Занятия в мини-группах · 55 минут</p></section>
+<main id="panel">{% include 'panel.html' %}</main>
+<footer><span>Ритм · Учебная студия</span><span>Тестовая запись без оплаты и передачи контактов</span></footer>
+<script>
+const panel=document.querySelector('#panel');
+function track(op){
+ const f=document.querySelector('#choice');if(!f)return;
+ let data=new FormData(f);data.set('op',op);
+ fetch(f.action,{method:'POST',body:data,keepalive:true}).catch(()=>{});
+}
+track('seen');
+let generation=0;
+async function load(url,push,move){
+ const job=++generation;
+ try {
+  const res=await fetch(url,{headers:{'X-Schedule':'1'}});
+  if(!res.ok)throw Error();
+  const html=await res.text();
+  if(job!==generation)return;
+  panel.innerHTML=html;
+  if(push)history.pushState({},'',url);
+  track('seen'); if(move)track('select');
+  if(move && window.innerWidth<=850)document.querySelector('#details').scrollIntoView();
+ }catch(err){if(job===generation)location.assign(url);}
+}
+panel.addEventListener('click',e=>{
+ const a=e.target.closest('a[data-change]');
+ if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();load(a.href,true,a.classList.contains('lesson'));
+});
+addEventListener('popstate',()=>load(location.href,false,false));
+</script></body></html>

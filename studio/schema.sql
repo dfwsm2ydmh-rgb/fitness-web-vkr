@@ -1,0 +1,24 @@
+CREATE TABLE IF NOT EXISTS lesson (
+ id INTEGER PRIMARY KEY, day TEXT NOT NULL, start TEXT NOT NULL, title TEXT NOT NULL,
+ coach TEXT NOT NULL, room TEXT NOT NULL, address TEXT NOT NULL,
+ capacity INTEGER NOT NULL CHECK(capacity>=0), version INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS offer (
+ lesson_id INTEGER NOT NULL REFERENCES lesson, version INTEGER NOT NULL,
+ price INTEGER NOT NULL CHECK(price>=0), terms TEXT NOT NULL,
+ PRIMARY KEY(lesson_id,version)
+);
+CREATE TABLE IF NOT EXISTS booking (
+ id INTEGER PRIMARY KEY, visitor TEXT NOT NULL, experiment TEXT NOT NULL,
+ lesson_id INTEGER NOT NULL, version INTEGER NOT NULL, state TEXT NOT NULL
+ CHECK (state IN ('confirmed','cancelled','attended')),
+ FOREIGN KEY(lesson_id,version) REFERENCES offer(lesson_id,version),
+ FOREIGN KEY(experiment,visitor) REFERENCES exposure(experiment,visitor)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS one_place ON booking(visitor,lesson_id)
+ WHERE state IN ('confirmed','attended');
+CREATE TABLE IF NOT EXISTS receipt (
+ visitor TEXT NOT NULL, request_id TEXT NOT NULL, lesson_id INTEGER NOT NULL,
+ version INTEGER NOT NULL, booking_id INTEGER NOT NULL REFERENCES booking,
+ PRIMARY KEY(visitor,request_id)
+);

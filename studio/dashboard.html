@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ритм · Анализ записи</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f2;font:16px/1.45 Arial,sans-serif;color:#192f29}
+main{margin:auto;max-width:1160px;padding:26px 34px}
+header,.heading,.diff{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid #bbc9bb;padding-bottom:16px;color:#154c40}
+header strong{font-size:21px;letter-spacing:1px}
+small{background:#e3eccd;padding:6px 13px;font-size:13px;font-weight:700;border-radius:6px;letter-spacing:1px}
+.heading{margin:20px 0 24px}h1,h2{margin:0}h1{font-size:32px;letter-spacing:-1px}h2{font-size:18px}
+nav{background:#e6e9df;padding:4px;border-radius:9px}
+button{color:inherit;background:transparent;border:0;border-radius:6px;padding:9px 17px;cursor:pointer;font:inherit;font-weight:600}
+button[aria-pressed=true],.cards>div:nth-child(3){background:#174f42;color:white}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0 18px}
+.cards>div{border:1px solid #d7dfd5;border-radius:10px;background:white;padding:17px;font-size:15px}
+.cards strong{display:block;font-size:31px;margin-top:3px}
+.cards>div:last-child{background:#faedd6}
+.wrap{overflow:auto;border:1px solid #d7dfd5;border-radius:10px}
+table{border-collapse:collapse;background:white;width:100%;white-space:nowrap}
+th,td{padding:12px 16px;text-align:right;font-variant-numeric:tabular-nums}
+th:first-child{text-align:left}tr+tr{border-top:1px solid #e6ece4}
+thead{background:#e8ece3;font-size:14px;color:#43534a}
+td:nth-child(5){font-weight:700;color:#135749}
+.diff{padding:14px 18px;background:#e0eddf;border-radius:10px;margin:14px 0 18px}
+.diff b{margin-left:8px}
+footer{font-size:15px;color:#41514a}p{margin:8px 0}
+@media(max-width:840px){main{padding:16px}.cards{grid-template-columns:repeat(2,1fr)}.cards>div{font-size:13px;padding:10px}.cards strong{font-size:24px}button{padding:9px;font-size:14px}h1{font-size:26px}}
+</style></head>
+<body><main>
+<header><strong>РИТМ</strong><small>$mode</small></header>
+<div class="heading"><h1>Конверсия в запись</h1><nav aria-label="Момент расчёта">$nav</nav></div>
+$body
+<footer><p><b>Как читать отчёт.</b> Каждый участник учитывается один раз. В расчёт входят только завершённые периоды наблюдения. Отмена не удаляет факт подтверждения. Посещения и отмены учитываются за те же семь суток.</p><p>$note</p></footer>
+</main>
+<script>
+const tabs=Array.from(document.querySelectorAll("nav button"));
+function choose(index){
+ tabs.forEach((btn,i)=>btn.setAttribute("aria-pressed",i===index?"true":"false"));
+ document.querySelectorAll("section").forEach((node,i)=>node.hidden=i!==index);
+}
+tabs.forEach((btn,i)=>btn.addEventListener("click",()=>choose(i)));
+choose(tabs.length-1);
+</script></body></html>
