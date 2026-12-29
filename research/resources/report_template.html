@@ -1,0 +1,50 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Фитнес-индустрия • Результаты исследования</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:#153145;font:15px/1.5 Arial,sans-serif}main{max-width:1160px;margin:auto;padding:32px 22px 60px}header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #b6cacf;padding-bottom:14px;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;font-weight:bold}header strong, a{color:#006e68}h1,h2,h3{letter-spacing:-.03em;margin:0 0 10px;line-height:1.2}h1{font-size:clamp(26px,4.1vw,41px);margin-top:28px}h2{font-size:23px}p{margin:6px 0 14px;max-width:880px}small,.help{font-size:13px;color:#4a6473}section,.four{margin:20px 0}.four,.two{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.two{grid-template-columns:1fr 1fr}.box,section{border:1px solid #d2dee1;padding:21px;background:#fff;border-radius:12px;min-width:0}.four .box{padding:17px 19px}.four strong{display:block;font-size:26px;letter-spacing:-1px}.dark{background:#123448;color:white}.dark small{color:#e4f1f3}label{font-weight:bold;font-size:14px}select,input,button{border:1px solid #b6cacf;color:#153145;background:white;padding:9px 12px;border-radius:7px;font:inherit;min-width:0;max-width:100%}input[type=range]{accent-color:#007f74;width:100%;margin:12px 0 0;padding:0}button{cursor:pointer}button:hover{background:#ecf7f5}.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:17px 0 10px}.controls input{flex:1;min-width:150px}.stats{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}.tag{background:#c5f1e5;color:#12554d;border-radius:5px;padding:5px 9px;font-weight:bold;font-size:14px}.big{font-size:32px;font-weight:bold;color:#75e4cc}.scroll{overflow:auto;max-height:445px}table{border-collapse:collapse;text-align:left;white-space:nowrap;width:100%;font-size:14px;font-variant-numeric:tabular-nums}td,th{padding:8px 10px;border-bottom:1px solid #dce6e8}th{position:sticky;top:0;background:#edf4f6}tr:nth-child(even) td{background:#f8fafb}a{overflow-wrap:anywhere}#next{margin-top:12px}b.num{display:inline-block;min-width:40px;color:#007466;font-size:22px;text-align:right}details{margin-top:15px}summary{cursor:pointer;font-weight:bold}#count{font-weight:bold;margin:12px 0}.bars{display:grid;grid-template-columns:120px 1fr 60px;gap:5px 12px;align-items:center;margin-top:12px}.bar{height:11px;border-radius:3px;background:#ecf1f3}.bar i{display:block;height:100%;border-radius:3px;background:#00796f}.bar.club i{background:#416c9c}
+@media(max-width:750px){main{padding:19px 12px}.four{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.four .box{padding:11px}.four strong{font-size:23px}.bars{grid-template-columns:90px 1fr 48px}section,.box{padding:16px}}
+</style><main>
+<header><strong>Фитнес-индустрия · Аналитическая модель</strong><span>Срез сайтов от 28 декабря 2026 г.</span></header>
+<h1>Как выбрать функции сайта</h1>
+<p>Условия первого визита, стоимость, тарифы и другие элементы карточки сравниваются для двух форматов организации. Расчёт основан на первых 3 000 знаках каждой страницы.</p>
+<div class="four"><div class="box"><strong>270</strong>сайтов в модели</div><div class="box"><strong>144</strong>адреса в резерве</div><div class="box"><strong>13 945</strong>совпадений до 6 000 знаков</div><div class="box"><strong>8 398 080</strong>расчётных строк</div></div>
+<div class="two"><div class="box"><h2>Условия выбора</h2>
+<div class="controls"><label for="seg">Формат</label><select id="seg"><option>Студии</option><option>Клубы</option><option>Все</option></select></div>
+<label for="limit">Лимит трудоёмкости <b class="num" id="current">8</b> усл. ед.</label>
+<input type="range" min="0" max="21" value="8" step="1" id="limit">
+<p class="help">Расписание, выбор сеанса, контроль вместимости, запись, отмена и учёт результата уже входят в обязательную часть.</p>
+<button id="reset">Исходные условия</button></div>
+<div class="box dark"><small id="sample"></small><div id="choice" class="big"></div><div id="tags" class="stats"></div><div id="spent"></div><p id="next"></p><small>Балл измеряет соответствие практикам группы. Он не показывает вероятность покупки или величину выручки.</small></div></div>
+<section><h2>Как различается содержание страниц</h2>
+<p>На каждой паре полос сверху показаны студии (105 сайтов), снизу — клубы (165 сайтов). Доля отражает наличие формулировки в тексте.</p><div id="bars"></div>
+<details><summary>Как рассчитывается приоритет</summary>
+<p>Программа суммирует доли страниц с маркерами выбранных функций и доли совпадений четырёх пар, если обе функции включены. Вклад пар имеет вес 1. Из 256 наборов 80 удовлетворяют зависимостям. При равенстве баллов выигрывает вариант с меньшими затратами, затем первый по коду.</p>
+<p id="costs"></p></details></section>
+<section><h2>Реестр исследованных страниц</h2>
+<p class="help">Для 144 резервных адресов формат требует проверки. Город обозначает группу поиска. Код SPTR показывает наличие расписания, цены, первого визита и приглашения к записи в указанном порядке. Единица означает совпадение со словарём.</p>
+<div class="controls"><select id="coh" aria-label="Состав выборки"><option>Основа</option><option>Резерв</option><option>Все</option></select><input aria-label="Поиск" id="term" placeholder="Код, домен или город"><select id="opt" aria-label="Фильтр признаков"><option>Все комбинации</option><option>Все четыре признака</option><option>Есть расписание без записи</option><option>Приглашение на занятие первым</option></select><button id="clear">Сбросить</button></div>
+<div id="count"></div><div class="scroll"><table><thead><tr><th>Код</th><th>Домен</th><th>Город поиска</th><th>Формат</th><th>SPTR</th><th>Первое приглашение</th></tr></thead><tbody id="body"></tbody></table></div></section>
+<p class="help">В архиве доступны таблицы results/model_input.csv и results/study.sqlite. Команда python demo.py показывает выборочное чтение расчётных данных. Подробности приведены в README.txt.</p>
+</main>
+<script>
+const D=/*PAYLOAD*/;
+const E=id=>document.getElementById(id), fmt=n=>n.toFixed(4).replace('.',','), escapeHTML=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function score(){
+const s=E('seg').value,h=+E('limit').value, rows=D.p.filter(r=>r.cost<=h).sort((a,b)=>Math.round((b[s]-a[s])*1e8)||a.cost-b.cost||(a.choice<b.choice?-1:1)),r=rows[0];
+E('current').textContent=h; E('sample').textContent=s+' · '+({Студии:105,Клубы:165,Все:270})[s]+' сайтов · допустимых наборов '+rows.length;
+E('choice').textContent=(r.choice=='-'?'Только базовые функции':r.choice)+'  ·  '+fmt(r[s]);
+E('tags').innerHTML=D.m.filter(m=>r.choice.includes(m.code)).map(m=>'<span class="tag">'+m.name+'</span>').join('');
+E('spent').textContent='Затраты '+r.cost+' из '+h+' усл. ед.';
+E('next').textContent=rows.length<2?'Дополнительные модули пока недоступны.':'Ближайшая альтернатива — '+(rows[1].choice=='-'?'базовый набор':rows[1].choice)+', балл '+fmt(rows[1][s])+'.';
+}
+E('seg').onchange=E('limit').oninput=score;E('reset').onclick=()=>{E('seg').selectedIndex=0;E('limit').value=8;score()};score();
+E('costs').textContent=D.m.map(x=>x.code+' — '+x.name.toLowerCase()+' ('+x.cost+')').join(', ')+'.';
+for(const [k,label] of Object.entries({schedule:'Расписание',price:'Цена',trial:'Первый визит',signup:'Запись'})){
+ for(const s of ['Студия','Клуб']){const r=D.s.filter(x=>x.segment===s),v=r.reduce((sum,x)=>sum+x[k],0)*100/r.length;
+ E('bars').insertAdjacentHTML('beforeend','<span>'+(s=='Студия'?label:'')+'</span><div class="bar '+(s=='Клуб'?'club':'')+'" title="'+s+'"><i style="width:'+v+'%"></i></div><span>'+v.toFixed(1).replace('.',',')+'%</span>')}}
+function draw(){
+const type=E('coh').value,filter=E('opt').selectedIndex,q=E('term').value.toLowerCase().trim(),rows=D.s.filter(x=>(x.cohort==type||type=='Все')&&[true,x.schedule*x.price*x.trial*x.signup,x.schedule&&!x.signup,x.first_intent=='Занятие или тренировка'][filter]&&[x.host,x.city_search,x.site_id].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.site_id.localeCompare(b.site_id));
+E('count').textContent='Найдено страниц — '+rows.length;E('body').innerHTML=rows.map(x=>'<tr><td>'+x.site_id+'</td><td><a rel="noopener noreferrer" href="'+escapeHTML(x.url)+'" target="_blank">'+escapeHTML(x.host)+'</a></td><td>'+escapeHTML(x.city_search)+'</td><td>'+(x.segment||'Резерв')+'</td><td>'+[x.schedule,x.price,x.trial,x.signup].join('')+'</td><td>'+escapeHTML(x.first_intent)+'</td></tr>').join('')||'<tr><td colspan="6">Совпадений нет. Измените фильтр.</td></tr>';
+}
+E('coh').onchange=E('opt').onchange=E('term').oninput=draw;E('clear').onclick=()=>{E('coh').selectedIndex=0;E('term').value='';E('opt').selectedIndex=0;draw()};draw();
+</script></html>
