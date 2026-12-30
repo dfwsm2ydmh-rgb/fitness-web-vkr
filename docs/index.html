@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ритм · Студия движения</title><meta name="description" content="Учебное расписание студии «Ритм». Выбор тренировки, запись и отмена в браузере.">
+<style>
+*{box-sizing:border-box}html{background:#f5f4ed;color:#193932;font:16px Arial,sans-serif}body{max-width:1152px;margin:0 auto;padding:0 36px 22px}
+header,footer,.row,.days,.lesson,nav,.brand,.ticket{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:20px 0}.brand{font-size:28px;font-weight:800;letter-spacing:-1.4px}.brand svg{width:48px;height:30px}
+header small{font-size:14px;margin-right:auto;padding-left:4px}h1,h2,p{margin:0}h1{font:normal 47px/1.1 Georgia,serif;letter-spacing:-1.3px}
+h2{font-size:21px;letter-spacing:-.55px}small{font-size:14px}a{color:inherit}button{font:inherit;cursor:pointer;border:0}
+.hero{overflow:hidden;position:relative;background:#174c43;color:#fffcf2;border-radius:18px;padding:28px 32px}
+.hero p{color:#dfedbf;margin-top:10px}.hero svg{position:absolute;right:0;top:0;height:100%;width:45%;opacity:.85}
+.shell{display:grid;grid-template-columns:1.35fr 1fr;gap:30px;margin-top:26px}.days{gap:6px;margin-top:17px}
+.days a{text-decoration:none;flex:1;padding:12px 2px;border-radius:9px;background:#e7ebe1;text-align:center;font-size:14px}
+.days a[aria-current],.lesson[aria-current] b{background:#184c43;color:white}.lessons{margin-top:15px;display:grid;gap:8px}
+.lesson{padding:15px 16px;border-radius:12px;background:#fff;border:1px solid #dfe4da;text-decoration:none;min-height:78px}
+.lesson:hover,.days a:hover{outline:2px solid #6b8c70}.lesson[aria-current]{background:#e4eed0;border-color:#55784e}
+.lesson strong{font-size:19px;min-width:57px}.lesson span{margin-right:auto;font-size:17px;font-weight:600}
+.lesson small,.ticket small{display:block;margin-top:5px;font-weight:400;color:#46605a}.lesson b{padding:7px 10px;background:#eff2ec;border-radius:20px;font-size:13px;font-weight:500}
+.info{background:white;border-radius:16px;padding:24px;border:1px solid #dfe4da;align-self:start}.info h2{margin-top:12px;font:normal 32px/1.1 Georgia,serif}
+.kicker{font-size:12px;font-weight:bold;letter-spacing:1.3px;text-transform:uppercase;color:#356358}
+dl{margin:12px 0}dl div{display:grid;grid-template-columns:26% 1fr;border-top:1px solid #ecece5;padding:10px 0;font-size:15px}
+dd{margin:0;font-weight:500}dt{color:#50675f}summary{cursor:pointer;font-weight:bold;padding:13px 0}
+.rate{background:#fcf0de;padding:13px 15px;border-radius:10px;line-height:1.45;margin-bottom:10px;font-size:15px}
+.rate strong{font-size:23px;display:block}.rate div{margin-top:2px}.terms{font-size:14px}
+.primary{background:#164e42;color:white;font-weight:600;border-radius:10px;width:100%;padding:14px;margin-top:10px}.primary:hover{background:#10382e}
+.alt{width:100%;margin-top:10px;background:none;color:#355a50;text-decoration:underline;font-size:14px}
+.notice,.ticket{margin-top:16px;border-radius:10px;padding:12px 15px;background:#f9e9c6}.ticket{background:#e3edd3}.ticket .alt{width:auto;margin:0}footer{font-size:13px;color:#50675f;border-top:1px solid #d3dbd2;margin-top:22px;padding:16px 0}
+[role=status]:empty{display:none}:focus-visible{outline:3px solid #b77c12;outline-offset:3px}
+@media(max-width:850px){body{padding:0 16px}.shell{grid-template-columns:1fr;gap:18px}.hero svg{opacity:.22}.hero{padding:23px 17px}.hero h1{font-size:36px}header small{display:none}.days{gap:4px}.days a{font-size:13px}.lesson{padding:12px 9px;gap:6px}.lesson span{font-size:15px}.lesson strong{min-width:48px;font-size:16px}.lesson b{padding:6px;font-size:12px}.info{padding:18px}footer{display:block;line-height:1.8}footer span{display:block}.ticket{flex-wrap:wrap}}
+button{color:inherit}button:disabled{cursor:default}button:focus-visible,summary:focus-visible{outline:3px solid #ad7118;outline-offset:3px}
+.navbook{background:#e3ebd7;color:#193932;padding:11px 16px;font-weight:bold;border-radius:24px}
+.link{background:transparent;text-decoration:underline;text-underline-offset:4px;padding:8px 6px}
+.day{display:flex;flex-direction:column;flex:1;align-items:center;gap:6px;border-radius:10px;background:#e7ebe1;padding:10px 3px;font-size:13px;min-width:0}
+.day b{font-size:17px}.day[aria-pressed=true]{background:#184c43;color:white}
+.day:hover,.lesson:hover{outline-offset:1px;outline:2px solid #739476}
+.lesson{width:100%;text-align:left;color:inherit}.lesson b{white-space:nowrap}
+.lesson[aria-pressed=true]{background:#e5edcf;border-color:#55784e}.lesson[aria-pressed=true] b{background:#184c43;color:white}
+.day span,.days b,.lesson strong{font-variant-numeric:tabular-nums}
+.hero :is(h1,p){position:relative;z-index:2}
+.shell>*{min-width:0}.rate .notice{margin:0}.info{scroll-margin-top:12px}
+#note{line-height:1.5;font-size:14px}#note:empty{display:none}
+.info dl>div{grid-template-columns:29% 1fr}
+.route{font-size:14px;color:#3a574f;line-height:1.45}.route summary{font-weight:400;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
+.info dd{line-height:1.4}.terms{border-bottom:1px solid #dae1d8}.terms p{padding-bottom:12px;line-height:1.5}
+.summary{font-size:14px;color:#496059;line-height:1.5;margin-top:12px}
+dialog{padding:22px;color:#193932;background:#fcfcf8;border:none;border-radius:18px;width:min(540px,94vw);max-height:90vh;box-shadow:0 10px 55px #0e251549}
+dialog::backdrop{background:#11362fad}
+#report{width:min(1120px,96vw);padding:0;overflow:hidden}#report>.row{padding:12px 20px}
+#report iframe{border:0;width:100%;height:min(74vh,700px);display:block}
+.close{background:#e6ecdf;padding:8px 14px;border-radius:8px;font-size:14px}
+.ticket{padding:14px;line-height:1.35}.ticket button{color:#843624;font-size:14px;text-decoration:underline;background:none}
+#minebody p{margin:16px 0 0}.navbook span{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}#headline{margin-top:2px}.row .date{font-size:15px;font-weight:bold}.label{font-size:13px;color:#4d6259;display:block;margin:8px 0 0}
+#seats{font-size:14px;font-weight:normal;color:#53685b}.kicker{font-size:12px}.demo{margin:20px 0 0;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:13px;color:#3e594e}
+.demo select{font:inherit;color:#1a443a;background:white;padding:8px 10px;border:1px solid #cdd5c9;border-radius:7px;margin-left:4px}
+.demo label{white-space:nowrap}
+.demo b{display:inline-block;border-radius:6px;background:#e4ead8;padding:5px 8px;margin-right:5px;font-size:12px}
+#list{min-width:0}summary{line-height:1.35}.primary{margin-top:14px}
+@media(max-width:850px){.shell{grid-template-columns:1fr;gap:12px;margin-top:20px}.hero{padding:24px 20px}.hero h1{font-size:35px}.row{gap:5px}.hero svg{width:64%;opacity:.2}header{gap:4px}header nav{gap:6px}header .brand{font-size:22px;gap:4px}.brand svg{width:34px}.navbook,.link{font-size:14px;padding:9px 10px}.lesson span{font-size:15px;line-height:1.3}.days{gap:5px}.lesson{gap:8px}.lesson b{font-size:12px}.lesson small{font-size:12px}.ticket{gap:8px}.demo{justify-content:flex-start;line-height:1.6}.demo label,.demo select{max-width:100%}.label{font-size:12px}.day{gap:3px}.day b{font-size:15px}#report .row{padding:12px}#report h2{font-size:17px}}
+@media(max-width:390px){body{padding:0 12px}.hero h1{font-size:31px}.link,.navbook{font-size:13px;padding:8px}.lesson{padding:12px 8px}.lesson strong{font-size:15px;min-width:42px}.lesson span{font-size:14px}.lesson b{padding:6px}.brand svg{width:28px}header .brand{font-size:19px}#seats{font-size:12px}.row h2{font-size:19px}nav.days{gap:3px}.demo label{white-space:normal}}
+</style></head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 48 30" fill="none" stroke="#194e44" stroke-width="5" stroke-linecap="round" aria-hidden="true"><path d="M3 24L14 6M14 24L25 6M25 24L36 6M36 24L45 10"/></svg>РИТМ</div><small>Студия движения</small><nav><button class="link" id="analyt">Аналитика</button><button class="navbook" id="my">Мои записи <span id="qty"></span></button></nav></header>
+<section class="hero"><svg viewBox="0 0 460 130" preserveAspectRatio="none" aria-hidden="true"><defs><path id="arc" d="M-30 180 Q70 -50 210 61 T480 0"/></defs>
+<g stroke="#d6ee94" stroke-width="2" fill="none"><use href="#arc" transform="translate(8 -5)"/><use href="#arc" transform="translate(16 -10)"/><use href="#arc" transform="translate(24 -15)"/><use href="#arc" transform="translate(32 -20)"/><use href="#arc" transform="translate(40 -25)"/><use href="#arc" transform="translate(48 -30)"/><use href="#arc" transform="translate(56 -35)"/><use href="#arc" transform="translate(64 -40)"/><use href="#arc" transform="translate(72 -45)"/><use href="#arc" transform="translate(80 -50)"/><use href="#arc" transform="translate(88 -55)"/><use href="#arc" transform="translate(96 -60)"/><use href="#arc" transform="translate(104 -65)"/><use href="#arc" transform="translate(112 -70)"/><use href="#arc" transform="translate(120 -75)"/></g></svg>
+<h1>Выберите тренировку</h1><p>Занятия в мини-группах · 55 минут</p></section>
+<main>
+<noscript>Для выбора тренировки и учебной записи включите JavaScript в браузере.</noscript>
+<div class="shell">
+<section id="list">
+<div id="headline" class="row"><h2>Расписание</h2><span id="month" class="date"></span></div>
+<span class="label">Московское время</span>
+<nav id="week" class="days" aria-label="Выберите дату"></nav>
+<div id="lessons" class="lessons"></div>
+</section>
+<section id="details" class="info" aria-label="Карточка занятия" tabindex="-1"></section>
+</div>
+<div class="demo">
+<span><b>Демоверсия</b> Учебная запись без оплаты. Данные остаются в этом браузере.</span>
+<label>Вариант карточки <select id="variant">
+<option value="B">B · Открытая</option><option value="A">A · С подробностями</option>
+<option value="T">T · Первый визит</option><option value="F">F · Тарифы</option>
+</select></label>
+</div>
+</main>
+<footer><span>Ритм · Учебная студия</span><span>Фитнес и маркетинговая аналитика · ВКР</span></footer>
+<dialog id="mine" aria-labelledby="mytitle"><div class="row"><h2 id="mytitle">Мои записи</h2><button class="close">Закрыть</button></div><div id="minebody"></div><p class="summary" id="cancelmsg" role="status"></p></dialog>
+<dialog id="report" aria-label="Отчёт о конверсии"><div class="row"><h2>Аналитика · учебные данные</h2><button class="close">Закрыть</button></div><iframe title="Сравнение конверсии по двум группам" sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;ru&quot;&gt;&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;title&gt;Ритм · Анализ записи&lt;/title&gt;
+&lt;style&gt;
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f2;font:16px/1.45 Arial,sans-serif;color:#192f29}
+main{margin:auto;max-width:1160px;padding:26px 34px}
+header,.heading,.diff{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid #bbc9bb;padding-bottom:16px;color:#154c40}
+header strong{font-size:21px;letter-spacing:1px}
+small{background:#e3eccd;padding:6px 13px;font-size:13px;font-weight:700;border-radius:6px;letter-spacing:1px}
+.heading{margin:20px 0 24px}h1,h2{margin:0}h1{font-size:32px;letter-spacing:-1px}h2{font-size:18px}
+nav{background:#e6e9df;padding:4px;border-radius:9px}
+button{color:inherit;background:transparent;border:0;border-radius:6px;padding:9px 17px;cursor:pointer;font:inherit;font-weight:600}
+button[aria-pressed=true],.cards&gt;div:nth-child(3){background:#174f42;color:white}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0 18px}
+.cards&gt;div{border:1px solid #d7dfd5;border-radius:10px;background:white;padding:17px;font-size:15px}
+.cards strong{display:block;font-size:31px;margin-top:3px}
+.cards&gt;div:last-child{background:#faedd6}
+.wrap{overflow:auto;border:1px solid #d7dfd5;border-radius:10px}
+table{border-collapse:collapse;background:white;width:100%;white-space:nowrap}
+th,td{padding:12px 16px;text-align:right;font-variant-numeric:tabular-nums}
+th:first-child{text-align:left}tr+tr{border-top:1px solid #e6ece4}
+thead{background:#e8ece3;font-size:14px;color:#43534a}
+td:nth-child(5){font-weight:700;color:#135749}
+.diff{padding:14px 18px;background:#e0eddf;border-radius:10px;margin:14px 0 18px}
+.diff b{margin-left:8px}
+footer{font-size:15px;color:#41514a}p{margin:8px 0}
+@media(max-width:840px){main{padding:16px}.cards{grid-template-columns:repeat(2,1fr)}.cards&gt;div{font-size:13px;padding:10px}.cards strong{font-size:24px}button{padding:9px;font-size:14px}h1{font-size:26px}}
+&lt;/style&gt;&lt;/head&gt;
+&lt;body&gt;&lt;main&gt;
+&lt;header&gt;&lt;strong&gt;РИТМ&lt;/strong&gt;&lt;small&gt;УЧЕБНЫЙ ПРИМЕР&lt;/small&gt;&lt;/header&gt;
+&lt;div class=&quot;heading&quot;&gt;&lt;h1&gt;Конверсия в запись&lt;/h1&gt;&lt;nav aria-label=&quot;Момент расчёта&quot;&gt;&lt;button data-id=&quot;0&quot;&gt;Первый срез&lt;/button&gt;&lt;button data-id=&quot;1&quot;&gt;Через секунду&lt;/button&gt;&lt;/nav&gt;&lt;/div&gt;
+&lt;section&gt;&lt;h2&gt;Контрольный поток&lt;/h2&gt;&lt;div class=&quot;cards&quot;&gt;&lt;div&gt;Учтено участников&lt;strong&gt;100 000&lt;/strong&gt;&lt;/div&gt;&lt;div&gt;Подтвердили запись&lt;strong&gt;3 900&lt;/strong&gt;&lt;/div&gt;&lt;div&gt;Общая конверсия&lt;strong&gt;3,90 %&lt;/strong&gt;&lt;/div&gt;&lt;div&gt;Повторные сообщения&lt;strong&gt;500&lt;/strong&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;wrap&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Вариант&lt;/th&gt;&lt;th&gt;Участники&lt;/th&gt;&lt;th&gt;Сообщения&lt;/th&gt;&lt;th&gt;Записались&lt;/th&gt;&lt;th&gt;Конверсия&lt;/th&gt;&lt;th&gt;Отменили&lt;/th&gt;&lt;th&gt;Пришли&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;th&gt;A&lt;/th&gt;&lt;td&gt;50 000&lt;/td&gt;&lt;td&gt;2 000&lt;/td&gt;&lt;td&gt;2 000&lt;/td&gt;&lt;td&gt;4,00 %&lt;/td&gt;&lt;td&gt;500&lt;/td&gt;&lt;td&gt;1 500&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;th&gt;B&lt;/th&gt;&lt;td&gt;50 000&lt;/td&gt;&lt;td&gt;2 400&lt;/td&gt;&lt;td&gt;1 900&lt;/td&gt;&lt;td&gt;3,80 %&lt;/td&gt;&lt;td&gt;500&lt;/td&gt;&lt;td&gt;1 500&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&lt;div class=&quot;diff&quot;&gt;&lt;strong&gt;Разность B − A&lt;/strong&gt;&lt;span&gt;По сообщениям &lt;b&gt;+0,80 п. п.&lt;/b&gt;&lt;/span&gt;&lt;span&gt;По участникам &lt;b&gt;-0,20 п. п.&lt;/b&gt;&lt;/span&gt;&lt;/div&gt;&lt;/section&gt;&lt;section&gt;&lt;h2&gt;Контрольный поток&lt;/h2&gt;&lt;div class=&quot;cards&quot;&gt;&lt;div&gt;Учтено участников&lt;strong&gt;100 000&lt;/strong&gt;&lt;/div&gt;&lt;div&gt;Подтвердили запись&lt;strong&gt;4 000&lt;/strong&gt;&lt;/div&gt;&lt;div&gt;Общая конверсия&lt;strong&gt;4,00 %&lt;/strong&gt;&lt;/div&gt;&lt;div&gt;Повторные сообщения&lt;strong&gt;500&lt;/strong&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;wrap&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Вариант&lt;/th&gt;&lt;th&gt;Участники&lt;/th&gt;&lt;th&gt;Сообщения&lt;/th&gt;&lt;th&gt;Записались&lt;/th&gt;&lt;th&gt;Конверсия&lt;/th&gt;&lt;th&gt;Отменили&lt;/th&gt;&lt;th&gt;Пришли&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;th&gt;A&lt;/th&gt;&lt;td&gt;50 000&lt;/td&gt;&lt;td&gt;2 000&lt;/td&gt;&lt;td&gt;2 000&lt;/td&gt;&lt;td&gt;4,00 %&lt;/td&gt;&lt;td&gt;500&lt;/td&gt;&lt;td&gt;1 500&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;th&gt;B&lt;/th&gt;&lt;td&gt;50 000&lt;/td&gt;&lt;td&gt;2 500&lt;/td&gt;&lt;td&gt;2 000&lt;/td&gt;&lt;td&gt;4,00 %&lt;/td&gt;&lt;td&gt;500&lt;/td&gt;&lt;td&gt;1 500&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&lt;div class=&quot;diff&quot;&gt;&lt;strong&gt;Разность B − A&lt;/strong&gt;&lt;span&gt;По сообщениям &lt;b&gt;+1,00 п. п.&lt;/b&gt;&lt;/span&gt;&lt;span&gt;По участникам &lt;b&gt;0,00 п. п.&lt;/b&gt;&lt;/span&gt;&lt;/div&gt;&lt;/section&gt;
+&lt;footer&gt;&lt;p&gt;&lt;b&gt;Как читать отчёт.&lt;/b&gt; Каждый участник учитывается один раз. В расчёт входят только завершённые периоды наблюдения. Отмена не удаляет факт подтверждения. Посещения и отмены учитываются за те же семь суток.&lt;/p&gt;&lt;p&gt;В проверочном потоке у 500 подтверждений есть копии. Ещё 100 подтверждений группы B поступают после первого среза.&lt;/p&gt;&lt;/footer&gt;
+&lt;/main&gt;
+&lt;script&gt;
+const tabs=Array.from(document.querySelectorAll(&quot;nav button&quot;));
+function choose(index){
+ tabs.forEach((btn,i)=&gt;btn.setAttribute(&quot;aria-pressed&quot;,i===index?&quot;true&quot;:&quot;false&quot;));
+ document.querySelectorAll(&quot;section&quot;).forEach((node,i)=&gt;node.hidden=i!==index);
+}
+tabs.forEach((btn,i)=&gt;btn.addEventListener(&quot;click&quot;,()=&gt;choose(i)));
+choose(tabs.length-1);
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
+"></iframe></dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const classes = [
+  ['09:00','Пилатес','Анна Левина',1,'Садовая, 12',4,700],
+  ['12:30','Мягкая растяжка','Мария Соколова',2,'Садовая, 12',2,700],
+  ['18:00','Пилатес','Вера Орлова',3,'Лесная, 7',1,1100],
+  ['20:00','Здоровая спина','Мария Соколова',2,'Садовая, 12',6,1100]
+].map(([time,name,coach,studio,address,cap,price])=>({time,name,coach,studio,address,cap,price}));
+const dateFormatter=(d,opts)=>d.toLocaleDateString('ru-RU',{...opts,timeZone:'UTC'});
+const full=d=>dateFormatter(d,{day:'numeric',month:'long'});
+const month=d=>dateFormatter(d,{month:'long'});
+const moscow=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit'});
+function calendar(){
+ const p=Object.fromEntries(moscow.formatToParts(new Date()).map(t=>[t.type,t.value]));
+ return Array.from({length:7},(_,n)=>new Date(Date.UTC(+p.year,+p.month-1,+p.day+n+1)));
+}
+let days=calendar(), day=0, slot=0;
+const idFor=(d,i)=>d.toISOString().slice(0,10)+'_'+i;
+const key='ritm-vkr.bookings.1';
+const money=x=>x.toLocaleString('ru-RU')+' ₽';
+const active=()=>idFor(days[day],slot);
+let data={next:1,items:{},leads:[]},memoryOnly=false;
+function read(){
+ try{
+  const raw=localStorage.getItem(key);
+  if(!raw)return;
+  const old=JSON.parse(raw);
+  if(!old||typeof old.items!=='object'||!Array.isArray(old.leads))return;
+  const valid={};const leads=[];let next=Number.isSafeInteger(old.next)&&old.next>0?old.next:1;
+  for(const d of days)for(let i=0;i<classes.length;i++){
+   const k=idFor(d,i),v=old.items[k];
+   if(Number.isSafeInteger(v)&&v>0){valid[k]=v;next=Math.max(next,v+1)}
+   if(old.leads.includes(k))leads.push(k);
+  }
+  data={items:valid,next,leads};
+ }catch(e){memoryOnly=true}
+}
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(data))}catch(e){memoryOnly=true}
+}
+function status(text){
+ $('note').textContent=text+(memoryOnly?' Изменения действуют до закрытия страницы.':'');
+}
+function label(n){return n===0?'Мест нет':n===1?'1 место':n+(n<5?' места':' мест')}
+function choices(){
+ const months=[...new Set(days.map(month))].join(' — ');
+ $('month').textContent=months.slice(0,1).toUpperCase()+months.slice(1);
+ $('week').innerHTML=days.map((d,i)=>'<button class="day" data-day="'+i+'" aria-label="'+full(d)+'" aria-pressed="'+(i===day)+'"><span>'+['Вс','Пн','Вт','Ср','Чт','Пт','Сб'][d.getUTCDay()]+'</span><b>'+d.getUTCDate()+'</b></button>').join('');
+ $('lessons').innerHTML=classes.map((m,i)=>{
+ const booked=data.items[idFor(days[day],i)];
+ return '<button class="lesson" data-slot="'+i+'" aria-pressed="'+(i===slot)+'"><strong>'+m.time+'</strong><span>'+m.name+'<small>'+m.coach+' · Зал '+m.studio+'</small></span><b>'+(booked?'Вы записаны':label(m.cap))+'</b></button>';
+ }).join('');
+ const n=Object.keys(data.items).length;
+ $('qty').textContent=n?'· '+n:'';
+}
+function card(){
+ const m=classes[slot],id=active(),b=data.items[id],variant=$('variant').value;
+ const priceNote=variant==='F'?'Одно занятие или 4 тренировки за 3 600 ₽.':m.price===700?'Первое занятие до 14:00 по пробному тарифу.':'Вечернее занятие без скидки.';
+ const route=m.studio===3?'Вход со двора. На втором этаже поверните направо.':'Вход с улицы. Зал '+m.studio+' слева от стойки администратора.';
+ const info='<dl><div><dt>Тренер</dt><dd>'+m.coach+'</dd></div><div><dt>Адрес</dt><dd>'+m.address+', зал '+m.studio+'<details class="route"><summary>Как пройти</summary>'+route+'</details></dd></div></dl>'+
+ '<div class="rate"><strong>'+money(m.price)+'</strong><div>'+priceNote+'</div></div>';
+ $('details').innerHTML='<div class="row"><span class="kicker">'+full(days[day])+' · '+m.time+' · Зал '+m.studio+'</span><span id="seats">'+label(m.cap-(b?1:0))+'</span></div>'+
+ '<h2>'+m.name+'</h2>'+(variant==='A'?'<details><summary>Подробнее о занятии и стоимости</summary>'+info+'</details>':info)+
+ '<details class="terms"><summary>Все условия и тарифы</summary><p>Пробное занятие до 14:00 стоит 700 ₽. Вечером стоимость одного занятия составляет 1 100 ₽. Абонемент на 4 тренировки стоит 3 600 ₽. Оплата в демоверсии отключена.</p></details>'+
+ (b?'<div class="ticket"><div><strong>Вы записаны · № '+b+'</strong><small>'+full(days[day])+' в '+m.time+'</small></div><button id="cancel">Отменить запись</button></div>':
+ '<button class="primary" id="book">Записаться на '+m.time+'</button><button class="alt" id="lead" '+(data.leads.includes(id)?'disabled':'')+'>'+(data.leads.includes(id)?'Интерес отмечен · место не занято':'Оставить заявку без записи')+'</button>')+
+ '<div id="note" class="notice" role="status"></div>';
+}
+function render(){choices();card()}
+function cancel(id){
+ if(!data.items[id])return;
+ delete data.items[id];save();render();
+ if(id===active())status('Запись отменена. Место снова доступно.');
+}
+function mine(){
+ const ids=Object.keys(data.items).sort();
+ $('minebody').innerHTML=ids.length?ids.map(k=>{
+ const [date,i]=k.split('_'),m=classes[i],d=new Date(date+'T00:00:00Z');
+ return '<div class="ticket"><div><strong>№ '+data.items[k]+' · '+m.name+'</strong><small>'+full(d)+' в '+m.time+' · '+money(m.price)+'</small><small>'+m.address+', зал '+m.studio+'</small></div><button data-cancel="'+k+'">Отменить запись</button></div>'
+ }).join(''):'<p>У вас пока нет записей. Выберите время занятия в расписании.</p>';
+}
+$('week').onclick=e=>{
+ const btn=e.target.closest('[data-day]');if(!btn)return;
+ day=Number(btn.dataset.day);render();$('week').querySelector('[aria-pressed=true]').focus({preventScroll:true})
+};
+$('lessons').onclick=e=>{
+ const btn=e.target.closest('[data-slot]');if(!btn)return;
+ slot=Number(btn.dataset.slot);render();
+ if(matchMedia('(max-width:850px)').matches){$('details').focus({preventScroll:true});$('details').scrollIntoView({block:'start'})}
+ else $('lessons').querySelector('[aria-pressed=true]').focus({preventScroll:true});
+};
+$('details').onclick=e=>{
+ const id=active();
+ if(e.target.id==='book'){
+  if(data.items[id])return;
+  data.items[id]=data.next++;save();render();
+  status('Учебная запись подтверждена. Она доступна в разделе «Мои записи».');
+ }else if(e.target.id==='lead'){
+  if(!data.leads.includes(id))data.leads.push(id);
+  save();card();status('Обращение сохранено в браузере. Место осталось свободным.');
+ }else if(e.target.id==='cancel')cancel(id);
+};
+$('variant').onchange=card;
+$('my').onclick=()=>{$('cancelmsg').textContent='';mine();$('mine').showModal()};
+$('minebody').onclick=e=>{const id=e.target.dataset.cancel;if(id){cancel(id);mine();$('cancelmsg').textContent='Запись отменена. Место снова доступно.'}};
+$('analyt').onclick=()=>$('report').showModal();
+document.querySelectorAll('dialog').forEach(dialog=>{
+ dialog.querySelector('.close').onclick=()=>dialog.close();
+ dialog.addEventListener('click',e=>{if(e.target===dialog){
+ const rect=dialog.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dialog.close();
+ }});
+});
+window.addEventListener('storage',e=>{if(e.key===key){read();render();if($('mine').open)mine()}});
+read();render();
+</script></body></html>
