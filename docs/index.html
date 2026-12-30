@@ -59,6 +59,16 @@ dialog::backdrop{background:#11362fad}
 #list{min-width:0}summary{line-height:1.35}.primary{margin-top:14px}
 @media(max-width:850px){.shell{grid-template-columns:1fr;gap:12px;margin-top:20px}.hero{padding:24px 20px}.hero h1{font-size:35px}.row{gap:5px}.hero svg{width:64%;opacity:.2}header{gap:4px}header nav{gap:6px}header .brand{font-size:22px;gap:4px}.brand svg{width:34px}.navbook,.link{font-size:14px;padding:9px 10px}.lesson span{font-size:15px;line-height:1.3}.days{gap:5px}.lesson{gap:8px}.lesson b{font-size:12px}.lesson small{font-size:12px}.ticket{gap:8px}.demo{justify-content:flex-start;line-height:1.6}.demo label,.demo select{max-width:100%}.label{font-size:12px}.day{gap:3px}.day b{font-size:15px}#report .row{padding:12px}#report h2{font-size:17px}}
 @media(max-width:390px){body{padding:0 12px}.hero h1{font-size:31px}.link,.navbook{font-size:13px;padding:8px}.lesson{padding:12px 8px}.lesson strong{font-size:15px;min-width:42px}.lesson span{font-size:14px}.lesson b{padding:6px}.brand svg{width:28px}header .brand{font-size:19px}#seats{font-size:12px}.row h2{font-size:19px}nav.days{gap:3px}.demo label{white-space:normal}}
+#tabs{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-start;padding:12px 20px;border-top:1px solid #d5e3de}#tabs button,.try,.showcase{padding:10px 12px;border-radius:8px;background:#e4eedf;font-size:14px}#tabs button[aria-pressed=true],.try{background:#154c43;color:white}
+#activity{max-height:60vh;overflow:auto;padding:8px 20px 20px}
+#activity table{width:100%;text-align:left;border-collapse:collapse}#activity th,#activity td{padding:10px 5px;border-bottom:1px solid #d7e3dd;font-size:14px}
+#activity ol{padding-left:24px;line-height:1.7;font-size:14px}#activity h2{margin-top:15px}
+#report iframe{height:65vh}#report{overflow:auto}
+.net{display:flex;gap:14px;align-items:center;margin-top:15px;flex-wrap:wrap}.net span{font-size:14px;line-height:1.4;color:#45605a;flex:1;min-width:160px}
+.pick{width:100%;border-radius:9px;padding:12px 10px;text-align:left;background:#e4efdc;display:block;margin-top:7px;line-height:1.35}.pick:hover{background:#cbdfb6}.pick span{float:right}.pick small{display:block;margin-top:4px}
+.step{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(109px,1fr));margin-top:14px}.step div{padding:12px 14px;background:#e4eedf;border-radius:12px}.step strong{font-size:25px;display:block}.step small{font-size:13px}
+#activity p{line-height:1.45;margin:10px 0}.visit{padding:7px;border-radius:6px;background:#e4eedf}.ticket{flex-wrap:wrap}
+@media(max-width:600px){#tabs{padding:8px}#tabs button{padding:8px;font-size:13px}.net{gap:8px}.lesson span{font-size:14px}.lesson small{font-size:12px}.lesson b{padding:5px;font-size:12px}.lesson strong{min-width:45px}.lesson{gap:5px}.net .try{width:100%}header nav{gap:2px}.brand{font-size:20px;gap:4px}.brand svg{width:30px}#activity{padding:6px 10px 18px}#activity td,#activity th{font-size:12px}}
 </style></head>
 <body>
 <header><div class="brand"><svg viewBox="0 0 48 30" fill="none" stroke="#194e44" stroke-width="5" stroke-linecap="round" aria-hidden="true"><path d="M3 24L14 6M14 24L25 6M25 24L36 6M36 24L45 10"/></svg>РИТМ</div><small>Студия движения</small><nav><button class="link" id="analyt">Аналитика</button><button class="navbook" id="my">Мои записи <span id="qty"></span></button></nav></header>
@@ -67,6 +77,7 @@ dialog::backdrop{background:#11362fad}
 <h1>Выберите тренировку</h1><p>Занятия в мини-группах · 55 минут</p></section>
 <main>
 <noscript>Для выбора тренировки и учебной записи включите JavaScript в браузере.</noscript>
+<div class="net"><button id="full" class="try">Нет мест в 19:00 · найти замену</button><span>Пилатес в трёх филиалах. Выберите занятие и сравните время, адрес и стоимость.</span></div>
 <div class="shell">
 <section id="list">
 <div id="headline" class="row"><h2>Расписание</h2><span id="month" class="date"></span></div>
@@ -86,7 +97,157 @@ dialog::backdrop{background:#11362fad}
 </main>
 <footer><span>Ритм · Учебная студия</span><span>Фитнес и маркетинговая аналитика · ВКР</span></footer>
 <dialog id="mine" aria-labelledby="mytitle"><div class="row"><h2 id="mytitle">Мои записи</h2><button class="close">Закрыть</button></div><div id="minebody"></div><p class="summary" id="cancelmsg" role="status"></p></dialog>
-<dialog id="report" aria-label="Отчёт о конверсии"><div class="row"><h2>Аналитика · учебные данные</h2><button class="close">Закрыть</button></div><iframe title="Сравнение конверсии по двум группам" sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;
+<dialog id="report" aria-label="Отчёт о конверсии"><div class="row"><h2>Аналитика студии</h2><button class="close">Закрыть</button></div><nav id="tabs" aria-label="Разделы аналитики"><button data-page="activity">Мой сеанс</button><button data-page="control">Контрольные данные</button><button data-page="method">Выбор функций и экономика</button></nav>
+<section id="activity"></section><iframe id="method" hidden title="Методика и расчёт эффективности" sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;ru&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;title&gt;Проверка расчётов ВКР · «Ритм»&lt;/title&gt;
+&lt;style&gt;
+:root{--paper:#f4f7f7;--ink:#102e40;--teal:#066a62;--mid:#476071;--line:#d3e1e4;--pale:#e3f3ee;--warm:#a34425}*{box-sizing:border-box}
+body{margin:0;background:var(--paper);font:16px/1.5 system-ui,-apple-system,&quot;Segoe UI&quot;,Arial,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+main{max-width:1080px;margin:0 auto;padding:32px 28px 45px}header{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid var(--teal);padding-bottom:12px}
+.tag{font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);font-size:12px}
+h1{font-size:clamp(26px,4vw,37px);line-height:1.15;margin:26px 0 9px;letter-spacing:-.035em}
+h2{font-size:22px;margin:0 0 10px;line-height:1.2;letter-spacing:-.02em}h3{font-size:16px;margin:14px 0 4px}
+p{margin:.4em 0 .75em}small,.small,footer{color:var(--mid);font-size:14px}
+nav,.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}nav{margin:22px 0 15px}
+button,select{font:inherit;font-size:14px;color:var(--ink);background:white;border:1px solid #afc6c9;border-radius:6px;padding:8px 11px;cursor:pointer}
+nav button{padding:10px 16px;font-weight:650;font-size:15px}button:hover,select:hover{border-color:var(--teal);color:var(--teal)}
+button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+:focus-visible{outline:3px solid #d58d30;outline-offset:3px}
+.area{display:grid;grid-template-columns:minmax(310px,38%) minmax(0,1fr);gap:16px}
+.block,details{padding:21px 23px;background:white;border-radius:10px;border:1px solid var(--line)}
+details{margin-top:15px;padding:16px 22px}details summary{cursor:pointer;font-weight:650}details[open] summary{margin-bottom:14px}
+label.f{display:flex;justify-content:space-between;font-weight:650;align-items:center;font-size:15px;margin:18px 0 8px;gap:7px}
+output{color:var(--teal);font-weight:750;white-space:nowrap}select{width:100%;padding:10px 6px}
+input[type=range]{margin:4px 0;width:100%;accent-color:var(--teal);cursor:pointer}input[type=checkbox]{accent-color:var(--teal);height:17px;width:17px;margin:0}
+.toggle{display:flex;gap:9px;align-items:center;font-size:15px;margin:15px 0}.value{font-size:clamp(27px,5vw,39px);color:var(--teal);font-weight:750;letter-spacing:-.04em;margin-top:5px;line-height:1.14}
+table{border-spacing:0;border-collapse:collapse;width:100%;text-align:left;margin:12px 0 15px;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:9px 6px;vertical-align:middle;text-align:right}th{color:var(--mid);font-size:13px;font-weight:600}
+td:first-child,th:first-child{text-align:left}td:first-child{font-weight:700}tr.winner{background:var(--pale);color:var(--teal)}
+.call{background:#eff6f6;border-left:3px solid var(--teal);padding:12px 15px;margin:12px 0 0;font-size:14px}.short{font-size:14px;line-height:1.43}
+.twos{display:grid;grid-template-columns:1fr 1fr;gap:15px}strong{font-weight:700}hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+footer{margin-top:24px;line-height:1.55}#bars{display:grid;gap:8px}.bar{display:grid;grid-template-columns:44px 1fr 82px;align-items:center;gap:9px;font-size:13px;font-weight:650}.bar b{display:block;height:9px;background:var(--teal);border-radius:2px}.bar em{background:#e9efef;display:block}.bar span{text-align:right}.bar:nth-child(2) b{background:#608092}
+#reset{padding:5px 10px;font-size:13px}.quiet{color:var(--mid);max-width:832px}.trial{margin-top:14px}
+@media(max-width:750px){main{padding:18px 13px 35px}.area,.twos{grid-template-columns:1fr;gap:10px}.block,details{padding:15px}nav button{flex:1;font-size:14px;padding:10px 8px}button{padding:7px 9px}td,th{font-size:12px;padding:8px 4px}.tag{font-size:11px}.bar{font-size:12px}header{align-items:center}h1{margin-top:21px}}
+&lt;/style&gt;&lt;/head&gt;
+&lt;body&gt;&lt;main&gt;&lt;header&gt;&lt;span class=&quot;tag&quot;&gt;«Ритм» &amp;nbsp; / &amp;nbsp; Проверка расчётов ВКР&lt;/span&gt;&lt;button id=&quot;reset&quot;&gt;Сбросить&lt;/button&gt;&lt;/header&gt;
+&lt;h1&gt;Как меняется решение&lt;/h1&gt;
+&lt;p class=&quot;quiet&quot;&gt;Сравните наборы функций при разных ограничениях и оцените, как число мест влияет на окупаемость. Расчёты выполняются локально по данным ВКР.&lt;/p&gt;
+&lt;nav aria-label=&quot;Разделы расчёта&quot;&gt;&lt;button id=&quot;tab1&quot; aria-pressed=&quot;true&quot; aria-controls=&quot;model&quot;&gt;1. Выбор функций&lt;/button&gt;&lt;button id=&quot;tab2&quot; aria-pressed=&quot;false&quot; aria-controls=&quot;money&quot;&gt;2. Условия окупаемости&lt;/button&gt;&lt;/nav&gt;
+&lt;section id=&quot;model&quot;&gt;
+&lt;div class=&quot;area&quot;&gt;&lt;div class=&quot;block&quot;&gt;
+&lt;h2&gt;Условия выбора&lt;/h2&gt;&lt;div class=&quot;row&quot;&gt;&lt;button id=&quot;clubs&quot;&gt;Клубы&lt;/button&gt;&lt;button id=&quot;all&quot;&gt;Все сайты&lt;/button&gt;&lt;button id=&quot;studios&quot;&gt;Студии&lt;/button&gt;&lt;/div&gt;
+&lt;label class=&quot;f&quot; for=&quot;w&quot;&gt;Вес студий &lt;output id=&quot;ow&quot;&gt;&lt;/output&gt;&lt;/label&gt;&lt;input type=&quot;range&quot; id=&quot;w&quot; value=&quot;100&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.01&quot;&gt;
+&lt;div class=&quot;small&quot;&gt;Остальной вес получают клубы.&lt;/div&gt;
+&lt;label class=&quot;f&quot; for=&quot;lim&quot;&gt;Лимит трудоёмкости &lt;output id=&quot;olim&quot;&gt;&lt;/output&gt;&lt;/label&gt;&lt;input id=&quot;lim&quot; type=&quot;range&quot; min=&quot;1&quot; max=&quot;21&quot; value=&quot;8&quot;&gt;
+&lt;label class=&quot;f&quot; for=&quot;cost&quot;&gt;Оценки трудоёмкости&lt;/label&gt;
+&lt;select id=&quot;cost&quot;&gt;&lt;option value=&quot;0&quot;&gt;№ 2147 · базовые затраты&lt;/option&gt;&lt;option value=&quot;1&quot;&gt;№ 2605 · тарифы и отзывы&lt;/option&gt;&lt;option value=&quot;2&quot;&gt;Пример для проверки пар&lt;/option&gt;&lt;/select&gt;
+&lt;label class=&quot;toggle&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;gamma&quot; checked&gt;Учитывать пары признаков&lt;/label&gt;
+&lt;label class=&quot;toggle&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;fix&quot;&gt;Обязательная цена&lt;/label&gt;
+&lt;div class=&quot;small&quot; id=&quot;costs&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;block&quot; aria-live=&quot;polite&quot;&gt;&lt;div class=&quot;tag&quot;&gt;Максимум критерия&lt;/div&gt;&lt;div class=&quot;value&quot; id=&quot;chosen&quot;&gt;&lt;/div&gt;&lt;p id=&quot;explain&quot;&gt;&lt;/p&gt;
+&lt;div id=&quot;stats&quot; class=&quot;small&quot;&gt;&lt;/div&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Набор&lt;/th&gt;&lt;th&gt;Затраты&lt;/th&gt;&lt;th&gt;Оценка&lt;/th&gt;&lt;th&gt;Отставание&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody id=&quot;top&quot;&gt;&lt;/tbody&gt;&lt;/table&gt;
+&lt;h3&gt;Две основные альтернативы&lt;/h3&gt;&lt;div id=&quot;bars&quot;&gt;&lt;/div&gt;&lt;div class=&quot;call&quot; id=&quot;why&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;details open&gt;&lt;summary&gt;Как часто учёт пар меняет выбор&lt;/summary&gt;
+&lt;div class=&quot;small&quot;&gt;Независимая проверка для отчёта. Для каждого формата перебираются 4 374 варианта затрат. Лимит равен 8, фрагмент страницы ограничен 3 000 знаками. Параметры этого сравнения фиксированы.&lt;/div&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Ограничения&lt;/th&gt;&lt;th&gt;Студии&lt;/th&gt;&lt;th&gt;Клубы&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody id=&quot;audit&quot;&gt;&lt;/tbody&gt;&lt;/table&gt;
+&lt;div class=&quot;small&quot;&gt;В таблице указаны случаи, когда победители при γ = 0 и γ = 1 расходятся. Доля относится к сетке затрат. По ней нельзя определить, вырастет ли конверсия.&lt;/div&gt;&lt;/details&gt;
+&lt;details&gt;&lt;summary&gt;Исходные частоты и порядок расчёта&lt;/summary&gt;
+&lt;p class=&quot;small&quot;&gt;По таблице 26, § 2.3 и приложению А. Числители для отдельных признаков и для их совместного присутствия на одной странице.&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Код&lt;/th&gt;&lt;th&gt;Студии, из 105&lt;/th&gt;&lt;th&gt;Клубы, из 165&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody id=&quot;data&quot;&gt;&lt;/tbody&gt;&lt;/table&gt;
+&lt;p class=&quot;small&quot;&gt;Перебираются 256 подмножеств. T требует P, B требует P и F, A требует B. Для каждого признака и каждой из четырёх пар частота рассчитывается отдельно для двух форматов. Оценка равна взвешенной сумме частот включённых признаков и, если флажок отмечен, пар. При равенстве побеждают меньшие затраты, далее действует сортировка по коду. Знак «∅» обозначает отсутствие дополнительных модулей. В варианте с обязательной ценой затраты P входят в лимит.&lt;/p&gt;
+&lt;p class=&quot;small&quot;&gt;При проверке пар каждую из восьми базовых оценок независимо увеличиваем и уменьшаем на единицу, сохраняя исходное значение как третий вариант. Для L исключён ноль. В итоге получается 2 × 3⁷ = 4 374 сочетания. При выборе «Все сайты» применяется точный вес 105/270.&lt;/p&gt;
+&lt;/details&gt;&lt;/section&gt;
+&lt;section id=&quot;money&quot; hidden&gt;
+&lt;div class=&quot;area&quot;&gt;&lt;div class=&quot;block&quot;&gt;&lt;h2&gt;Условия студии&lt;/h2&gt;
+&lt;div class=&quot;row&quot;&gt;&lt;button id=&quot;b36&quot;&gt;36 мест&lt;/button&gt;&lt;button id=&quot;b16&quot;&gt;16 мест&lt;/button&gt;&lt;button id=&quot;b0&quot;&gt;Без прироста&lt;/button&gt;&lt;/div&gt;
+&lt;label class=&quot;f&quot; for=&quot;seats&quot;&gt;Мест в месяц сверх базы &lt;output id=&quot;os&quot;&gt;&lt;/output&gt;&lt;/label&gt;&lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;65&quot; id=&quot;seats&quot; value=&quot;36&quot;&gt;
+&lt;label class=&quot;f&quot; for=&quot;dp&quot;&gt;Прирост спроса &lt;output id=&quot;od&quot;&gt;&lt;/output&gt;&lt;/label&gt;&lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;3&quot; id=&quot;dp&quot; step=&quot;.05&quot; value=&quot;1&quot;&gt;
+&lt;label class=&quot;f&quot; for=&quot;traffic&quot;&gt;Новых посетителей в месяц &lt;output id=&quot;ot&quot;&gt;&lt;/output&gt;&lt;/label&gt;&lt;input type=&quot;range&quot; min=&quot;500&quot; max=&quot;10000&quot; id=&quot;traffic&quot; step=&quot;100&quot; value=&quot;3000&quot;&gt;
+&lt;hr&gt;&lt;p class=&quot;small&quot;&gt;Вложения 120 000 ₽, расходы 6 000 ₽ в месяц, явка 75 %, покупка пакета после визита 25 %. Вклад от первого занятия 400 ₽, от пакета 2 400 ₽. Месячная ставка дисконтирования 1 %.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;block&quot; aria-live=&quot;polite&quot;&gt;&lt;div class=&quot;tag&quot;&gt;Чистая приведённая стоимость за год&lt;/div&gt;&lt;div class=&quot;value&quot; id=&quot;npv&quot;&gt;&lt;/div&gt;&lt;p id=&quot;reason&quot;&gt;&lt;/p&gt;
+&lt;table&gt;&lt;tbody id=&quot;financial&quot;&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;div class=&quot;call&quot; id=&quot;minimum&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;details open&gt;&lt;summary&gt;Что показывает эта модель&lt;/summary&gt;
+&lt;p&gt;В § 3.4 сравниваются ручное подтверждение заявки и сервис онлайн-записи. Суммы не характеризуют доход конкретной сети и не измеряют вклад одного блока интерфейса.&lt;/p&gt;
+&lt;p class=&quot;small&quot;&gt;Дополнительные записи Q равны меньшему из двух чисел — количеству подходящих мест и приросту спроса. Вклад на подтверждение составляет 0,75 × (400 + 0,25 × 2 400) = 750 ₽. Поток за месяц F равен 750 × Q − 6 000. NPV равна сумме 12 дисконтированных потоков за вычетом 120 000 ₽. Для последующих занятий по пакетам нужно дополнительно зарезервировать места.&lt;/p&gt;&lt;/details&gt;&lt;/section&gt;
+&lt;footer&gt;Данные из §§ 2.3, 3.1, 3.4 и приложения А. Срез от 28.12.2026. Все расчёты сценарные. Файл работает без подключения к сайту, CRM или репозиторию.&lt;/footer&gt;
+&lt;noscript&gt;Для пересчёта значений откройте файл в браузере с включённым JavaScript.&lt;/noscript&gt;&lt;/main&gt;
+&lt;script&gt;
+const el=id=&gt;document.getElementById(id),put=(id,str)=&gt;el(id).textContent=str;
+const fmt=(x,n=0)=&gt;x.toLocaleString(&#x27;ru-RU&#x27;,{minimumFractionDigits:n,maximumFractionDigits:n}),pct=x=&gt;fmt(100*x,2)+&#x27; %&#x27;;
+const modules=[&#x27;Цена&#x27;,&#x27;Условия первого визита&#x27;,&#x27;Тренер&#x27;,&#x27;Адрес и маршрут&#x27;,&#x27;Сравнение тарифов&#x27;,&#x27;Онлайн-покупка&#x27;,&#x27;Кабинет&#x27;,&#x27;Отзывы&#x27;];
+const letters=[...&#x27;PTCLFBAV&#x27;],terms=letters.concat([&#x27;PT&#x27;,&#x27;PF&#x27;,&#x27;CL&#x27;,&#x27;FB&#x27;]);
+const freq=[[64,76,88,78,62,12,18,36,56,48,66,10],[76,50,120,127,145,49,38,31,28,72,89,45]];
+const costs=[[2,2,2,1,3,5,4,2],[2,3,2,1,2,5,4,1],[1,1,3,2,2,4,3,2]];
+const opts=[];
+for(let mask=0;mask&lt;256;mask++){
+ const ix=letters.map((_,i)=&gt;i).filter(i=&gt;mask&amp;(1&lt;&lt;i)),code=ix.map(i=&gt;letters[i]).join(&#x27;&#x27;),has=k=&gt;code.includes(k);
+ if((has(&#x27;T&#x27;)&amp;&amp;!has(&#x27;P&#x27;))||(has(&#x27;B&#x27;)&amp;&amp;(!has(&#x27;P&#x27;)||!has(&#x27;F&#x27;)))||(has(&#x27;A&#x27;)&amp;&amp;!has(&#x27;B&#x27;)))continue;
+ const points=freq.map(ff=&gt;[0,1].map(g=&gt;terms.reduce((a,k,j)=&gt;a+((j&lt;8||g)&amp;&amp;[...k].every(has)?ff[j]:0),0)));
+ opts.push({code,ix,points,p:has(&#x27;P&#x27;)})
+}
+function better(a,b){return Math.abs(a.v-b.v)&gt;1e-10?b.v-a.v:a.c-b.c||(a.code&lt;b.code?-1:a.code&gt;b.code?1:0)}
+function rank(w,H,g,fixed,cost){
+ return opts.filter(o=&gt;!fixed||o.p).map(o=&gt;({code:o.code,v:w*o.points[0][g]/105+(1-w)*o.points[1][g]/165,c:o.ix.reduce((s,i)=&gt;s+cost[i],0)})).filter(o=&gt;o.c&lt;=H).sort(better)
+}
+let weight=1;
+function run(){
+ const w=weight,H=+el(&#x27;lim&#x27;).value,g=+el(&#x27;gamma&#x27;).checked,f=el(&#x27;fix&#x27;).checked,cs=costs[+el(&#x27;cost&#x27;).value];
+ const a=rank(w,H,g,f,cs);put(&#x27;ow&#x27;,pct(w));put(&#x27;olim&#x27;,H+&#x27; ед.&#x27;);put(&#x27;costs&#x27;,letters.map((v,i)=&gt;v+&#x27; = &#x27;+cs[i]).join(&#x27; · &#x27;));
+ const top=a[0],code=top?.code||&#x27;&#x27;;
+ put(&#x27;chosen&#x27;,top?(code||&#x27;∅&#x27;):&#x27;Нет решения&#x27;);
+ put(&#x27;explain&#x27;,code?[...code].map(k=&gt;modules[letters.indexOf(k)]).join(&#x27; · &#x27;):top?&#x27;Доступна только базовая часть сайта.&#x27;:&#x27;Лимит меньше затрат на обязательный модуль.&#x27;);
+ put(&#x27;stats&#x27;,&#x27;После проверки зависимостей и цены — &#x27;+opts.filter(x=&gt;!f||x.p).length+&#x27;. В пределах лимита — &#x27;+a.length+&#x27;.&#x27;);
+ el(&#x27;top&#x27;).innerHTML=a.slice(0,4).map((x,i)=&gt;&#x27;&lt;tr class=&quot;&#x27;+(i===0?&#x27;winner&#x27;:&#x27;&#x27;)+&#x27;&quot;&gt;&lt;td&gt;&#x27;+(x.code||&#x27;∅&#x27;)+&#x27;&lt;/td&gt;&lt;td&gt;&#x27;+x.c+&#x27;&lt;/td&gt;&lt;td&gt;&#x27;+fmt(x.v,4)+&#x27;&lt;/td&gt;&lt;td&gt;&#x27;+fmt(Math.max(0,top.v-x.v),4)+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;).join(&#x27;&#x27;);
+ const two=[&#x27;PTCL&#x27;,&#x27;PCLF&#x27;].map(k=&gt;a.find(z=&gt;z.code===k));let max=Math.max(1,...two.map(x=&gt;x?.v||0));
+ el(&#x27;bars&#x27;).innerHTML=two.map((x,i)=&gt;&#x27;&lt;div class=&quot;bar&quot;&gt;&#x27;+[&#x27;PTCL&#x27;,&#x27;PCLF&#x27;][i]+&#x27;&lt;em&gt;&lt;b style=&quot;width:&#x27;+(x?100*x.v/max:0)+&#x27;%&quot;&gt;&lt;/b&gt;&lt;/em&gt;&lt;span&gt;&#x27;+(x?fmt(x.v,4):&#x27;вне лимита&#x27;)+&#x27;&lt;/span&gt;&lt;/div&gt;&#x27;).join(&#x27;&#x27;);
+ let why=&#x27;При базовых затратах и лимите 8 решение меняется при весе студий 973/1215 ≈ 80,08 %. При шаге 0,01 % для 80,08 % лидируют тарифы, а для 80,09 % — первый визит.&#x27;;
+ if(!top)why=&#x27;Увеличьте лимит или измените набор обязательных функций.&#x27;;
+ else if(H!==8||!g||+el(&#x27;cost&#x27;).value!==0)why=&#x27;Базовый порог 80,08 % относится к исходным условиям. Текущий результат пересчитан по всем допустимым наборам.&#x27;;
+ if(+el(&#x27;cost&#x27;).value===2&amp;&amp;H===8&amp;&amp;w===1)why=&#x27;Для студий в этом примере при γ = 0 лидирует PTLFV. Включите учёт пар, чтобы проверить переход к PTCL.&#x27;;
+ put(&#x27;why&#x27;,why);for(const [id,n] of [[&#x27;clubs&#x27;,0],[&#x27;all&#x27;,105/270],[&#x27;studios&#x27;,1]])el(id).setAttribute(&#x27;aria-pressed&#x27;,String(w===n))
+}
+function setW(w){weight=w;el(&#x27;w&#x27;).value=w*100;run()}
+el(&#x27;w&#x27;).oninput=()=&gt;{weight=+el(&#x27;w&#x27;).value/100;run()};
+for(const id of [&#x27;gamma&#x27;,&#x27;fix&#x27;,&#x27;lim&#x27;,&#x27;cost&#x27;])el(id).oninput=run;
+el(&#x27;clubs&#x27;).onclick=()=&gt;setW(0);el(&#x27;all&#x27;).onclick=()=&gt;setW(105/270);el(&#x27;studios&#x27;).onclick=()=&gt;setW(1);
+function audit(){
+ const count=[[0,0],[0,0]],cs=[];
+ function step(i){
+  if(i&lt;8){for(let x=Math.max(1,costs[0][i]-1);x&lt;=costs[0][i]+1;x++){cs[i]=x;step(i+1)}return}
+  const win=Array(8).fill(null);
+  for(const o of opts){
+   const c=o.ix.reduce((s,j)=&gt;s+cs[j],0); if(c&gt;8)continue;
+   for(let k=0;k&lt;(o.p?8:4);k++){
+    const v=o.points[(k&gt;&gt;1)&amp;1][k&amp;1],p=win[k];
+    if(!p||v&gt;p.v||(v===p.v&amp;&amp;(c&lt;p.c||(c===p.c&amp;&amp;o.code&lt;p.code))))win[k]={v,c,code:o.code}
+   }
+  }
+  for(let j=0;j&lt;4;j++)if(win[2*j].code!==win[2*j+1].code)count[j&gt;&gt;1][j&amp;1]++;
+ }
+ step(0);
+ el(&#x27;audit&#x27;).innerHTML=count.map((r,i)=&gt;&#x27;&lt;tr&gt;&lt;td&gt;&#x27;+(i?&#x27;Цена обязательна&#x27;:&#x27;Формула (16)&#x27;)+&#x27;&lt;/td&gt;&#x27;+r.map(k=&gt;&#x27;&lt;td&gt;&#x27;+k+&#x27; (&#x27;+pct(k/4374)+&#x27;)&lt;/td&gt;&#x27;).join(&#x27;&#x27;)+&#x27;&lt;/tr&gt;&#x27;).join(&#x27;&#x27;);
+}
+const ann=Array.from({length:12},(_,i)=&gt;1/1.01**(i+1)).reduce((a,b)=&gt;a+b,0);
+function calc(){
+ const s=+el(&#x27;seats&#x27;).value,d=+el(&#x27;dp&#x27;).value,t=+el(&#x27;traffic&#x27;).value,raw=t*d/100,q=Math.min(s,raw),f=q*750-6000,net=f*ann-120000,z=(6000+120000/ann)/750;
+ put(&#x27;os&#x27;,s);put(&#x27;od&#x27;,fmt(d,2)+&#x27; п. п.&#x27;);put(&#x27;ot&#x27;,fmt(t));
+ put(&#x27;npv&#x27;,(net&gt;0?&#x27;+&#x27;:&#x27;&#x27;)+fmt(net)+&#x27; ₽&#x27;);el(&#x27;npv&#x27;).style.color=net&gt;=0?&#x27;var(--teal)&#x27;:&#x27;var(--warm)&#x27;;
+ put(&#x27;reason&#x27;,net&gt;=0?&#x27;При этих допущениях проект покрывает затраты за год.&#x27;:&#x27;При этих допущениях вложения за год не возвращаются.&#x27;);
+ el(&#x27;financial&#x27;).innerHTML=[[&#x27;Дополнительный спрос&#x27;,fmt(raw,2)],[&#x27;Дополнительные записи&#x27;,fmt(q,2)],[&#x27;Ожидаемые первые визиты&#x27;,fmt(.75*q,2)],[&#x27;Ожидаемые покупки пакета&#x27;,fmt(.75*.25*q,3)],[&#x27;Места для занятий по пакетам&#x27;,fmt(.75*.25*q*4,2)],[&#x27;Месячный поток&#x27;,fmt(f,2)+&#x27; ₽&#x27;]].map(r=&gt;&#x27;&lt;tr&gt;&lt;td&gt;&#x27;+r[0]+&#x27;&lt;/td&gt;&lt;td&gt;&#x27;+r[1]+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;).join(&#x27;&#x27;);
+ put(&#x27;minimum&#x27;,&#x27;Для покрытия затрат нужно дополнительно &#x27;+fmt(z,2)+&#x27; записи в месяц, минимум &#x27;+Math.ceil(z)+&#x27; подходящих места и прирост спроса на &#x27;+fmt(z/t*100,4)+&#x27; п. п. &#x27;+(s&lt;z?&#x27;При текущем числе мест рост спроса сам по себе не окупит разработку.&#x27;:raw&gt;s?&#x27;Количество мест ограничивает результат.&#x27;:&#x27;&#x27;));
+}
+function scenario(s,d){el(&#x27;seats&#x27;).value=s;el(&#x27;dp&#x27;).value=d;el(&#x27;traffic&#x27;).value=3000;calc()}
+el(&#x27;b16&#x27;).onclick=()=&gt;scenario(16,1);el(&#x27;b36&#x27;).onclick=()=&gt;scenario(36,1);el(&#x27;b0&#x27;).onclick=()=&gt;scenario(36,0);
+for(const id of [&#x27;seats&#x27;,&#x27;dp&#x27;,&#x27;traffic&#x27;])el(id).oninput=calc;
+function tab(show){el(&#x27;model&#x27;).hidden=!show;el(&#x27;money&#x27;).hidden=show;el(&#x27;tab1&#x27;).setAttribute(&#x27;aria-pressed&#x27;,String(show));el(&#x27;tab2&#x27;).setAttribute(&#x27;aria-pressed&#x27;,String(!show))}
+el(&#x27;tab1&#x27;).onclick=()=&gt;tab(true);el(&#x27;tab2&#x27;).onclick=()=&gt;tab(false);
+el(&#x27;reset&#x27;).onclick=()=&gt;{el(&#x27;lim&#x27;).value=8;el(&#x27;cost&#x27;).value=0;el(&#x27;gamma&#x27;).checked=true;el(&#x27;fix&#x27;).checked=false;setW(1);scenario(36,1)};
+el(&#x27;data&#x27;).innerHTML=terms.map((k,j)=&gt;&#x27;&lt;tr&gt;&lt;td&gt;&#x27;+k+(j&lt;8?&#x27; · &#x27;+modules[j]:&#x27;&#x27;)+&#x27;&lt;/td&gt;&lt;td&gt;&#x27;+freq[0][j]+&#x27;&lt;/td&gt;&lt;td&gt;&#x27;+freq[1][j]+&#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;).join(&#x27;&#x27;);
+el(&#x27;reset&#x27;).click();audit();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
+"></iframe><iframe id="control" hidden title="Сравнение конверсии по двум группам" sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;
 &lt;html lang=&quot;ru&quot;&gt;&lt;head&gt;
 &lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
 &lt;title&gt;Ритм · Анализ записи&lt;/title&gt;
@@ -140,7 +301,10 @@ const classes = [
   ['09:00','Пилатес','Анна Левина',1,'Садовая, 12',4,700],
   ['12:30','Мягкая растяжка','Мария Соколова',2,'Садовая, 12',2,700],
   ['18:00','Пилатес','Вера Орлова',3,'Лесная, 7',1,1100],
-  ['20:00','Здоровая спина','Мария Соколова',2,'Садовая, 12',6,1100]
+  ['20:00','Здоровая спина','Мария Соколова',2,'Садовая, 12',6,1100],
+  ['19:00','Пилатес','Вера Орлова',3,'Лесная, 7',0,1100],
+  ['19:15','Пилатес','Ирина Миронова',4,'Мира, 9',3,1100],
+  ['20:15','Пилатес','Вера Орлова',3,'Лесная, 7',2,1100]
 ].map(([time,name,coach,studio,address,cap,price])=>({time,name,coach,studio,address,cap,price}));
 const dateFormatter=(d,opts)=>d.toLocaleDateString('ru-RU',{...opts,timeZone:'UTC'});
 const full=d=>dateFormatter(d,{day:'numeric',month:'long'});
@@ -149,6 +313,16 @@ const moscow=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Moscow',year:'num
 function calendar(){
  const p=Object.fromEntries(moscow.formatToParts(new Date()).map(t=>[t.type,t.value]));
  return Array.from({length:7},(_,n)=>new Date(Date.UTC(+p.year,+p.month-1,+p.day+n+1)));
+}
+let via=null;
+let journal=[];
+function logEvent(action,id=active(),origin=null,bid=null){
+ journal.push({action,id,origin,bid,time:new Date().toLocaleTimeString('ru-RU')});
+}
+const minute=m=>Number(m.time.slice(0,2))*60+Number(m.time.slice(3));
+function other(m){
+ return classes.map((x,i)=>({...x,i})).filter(x=>x.cap>0&&x.name===m.name&&x.price<=m.price&&(x.price===700)===(m.price===700)&&!data.items[idFor(days[day],x.i)])
+ .sort((a,b)=>(a.address!==m.address)-(b.address!==m.address)||Math.abs(minute(a)-minute(m))-Math.abs(minute(b)-minute(m))||a.price-b.price||a.i-b.i).slice(0,3);
 }
 let days=calendar(), day=0, slot=0;
 const idFor=(d,i)=>d.toISOString().slice(0,10)+'_'+i;
@@ -182,9 +356,9 @@ function choices(){
  const months=[...new Set(days.map(month))].join(' — ');
  $('month').textContent=months.slice(0,1).toUpperCase()+months.slice(1);
  $('week').innerHTML=days.map((d,i)=>'<button class="day" data-day="'+i+'" aria-label="'+full(d)+'" aria-pressed="'+(i===day)+'"><span>'+['Вс','Пн','Вт','Ср','Чт','Пт','Сб'][d.getUTCDay()]+'</span><b>'+d.getUTCDate()+'</b></button>').join('');
- $('lessons').innerHTML=classes.map((m,i)=>{
+ $('lessons').innerHTML=classes.map((m,i)=>({...m,i})).sort((a,b)=>minute(a)-minute(b)).map(m=>{const i=m.i;
  const booked=data.items[idFor(days[day],i)];
- return '<button class="lesson" data-slot="'+i+'" aria-pressed="'+(i===slot)+'"><strong>'+m.time+'</strong><span>'+m.name+'<small>'+m.coach+' · Зал '+m.studio+'</small></span><b>'+(booked?'Вы записаны':label(m.cap))+'</b></button>';
+ return '<button class="lesson" data-slot="'+i+'" aria-pressed="'+(i===slot)+'"><strong>'+m.time+'</strong><span>'+m.name+'<small>'+m.coach+' · '+m.address+'</small></span><b>'+(booked?'Вы записаны':label(m.cap))+'</b></button>';
  }).join('');
  const n=Object.keys(data.items).length;
  $('qty').textContent=n?'· '+n:'';
@@ -192,20 +366,22 @@ function choices(){
 function card(){
  const m=classes[slot],id=active(),b=data.items[id],variant=$('variant').value;
  const priceNote=variant==='F'?'Одно занятие или 4 тренировки за 3 600 ₽.':m.price===700?'Первое занятие до 14:00 по пробному тарифу.':'Вечернее занятие без скидки.';
- const route=m.studio===3?'Вход со двора. На втором этаже поверните направо.':'Вход с улицы. Зал '+m.studio+' слева от стойки администратора.';
+ const route=m.studio===4?'Вход с проспекта, первый этаж.':m.studio===3?'Вход со двора. На втором этаже поверните направо.':'Вход с улицы. Зал '+m.studio+' слева от стойки администратора.';
  const info='<dl><div><dt>Тренер</dt><dd>'+m.coach+'</dd></div><div><dt>Адрес</dt><dd>'+m.address+', зал '+m.studio+'<details class="route"><summary>Как пройти</summary>'+route+'</details></dd></div></dl>'+
  '<div class="rate"><strong>'+money(m.price)+'</strong><div>'+priceNote+'</div></div>';
+ const options=m.cap?[]:other(m);
+ const suggest='<h3>На эту же дату без доплаты</h3>'+(options.map(x=>'<button class="pick" data-alt="'+x.i+'"><span>'+money(x.price)+'</span><strong>'+x.time+' · '+x.address+'</strong><small>'+x.coach+' · '+label(x.cap)+'</small></button>').join('')||'<p>Других мест сегодня нет. Выберите соседнюю дату.</p>');
  $('details').innerHTML='<div class="row"><span class="kicker">'+full(days[day])+' · '+m.time+' · Зал '+m.studio+'</span><span id="seats">'+label(m.cap-(b?1:0))+'</span></div>'+
  '<h2>'+m.name+'</h2>'+(variant==='A'?'<details><summary>Подробнее о занятии и стоимости</summary>'+info+'</details>':info)+
  '<details class="terms"><summary>Все условия и тарифы</summary><p>Пробное занятие до 14:00 стоит 700 ₽. Вечером стоимость одного занятия составляет 1 100 ₽. Абонемент на 4 тренировки стоит 3 600 ₽. Оплата в демоверсии отключена.</p></details>'+
- (b?'<div class="ticket"><div><strong>Вы записаны · № '+b+'</strong><small>'+full(days[day])+' в '+m.time+'</small></div><button id="cancel">Отменить запись</button></div>':
- '<button class="primary" id="book">Записаться на '+m.time+'</button><button class="alt" id="lead" '+(data.leads.includes(id)?'disabled':'')+'>'+(data.leads.includes(id)?'Интерес отмечен · место не занято':'Оставить заявку без записи')+'</button>')+
+ (!m.cap?suggest:b?'<div class="ticket"><div><strong>Вы записаны · № '+b+'</strong><small>'+full(days[day])+' в '+m.time+'</small></div><button id="cancel">Отменить запись</button></div>':
+ '<button class="primary" id="book">Записаться на '+m.time+' за '+money(m.price)+'</button><button class="alt" id="lead" '+(data.leads.includes(id)?'disabled':'')+'>'+(data.leads.includes(id)?'Интерес отмечен · место не занято':'Отметить интерес без записи')+'</button>')+
  '<div id="note" class="notice" role="status"></div>';
 }
 function render(){choices();card()}
 function cancel(id){
  if(!data.items[id])return;
- delete data.items[id];save();render();
+ logEvent('Отмена',id,null,data.items[id]);delete data.items[id];save();render();
  if(id===active())status('Запись отменена. Место снова доступно.');
 }
 function mine(){
@@ -217,29 +393,75 @@ function mine(){
 }
 $('week').onclick=e=>{
  const btn=e.target.closest('[data-day]');if(!btn)return;
- day=Number(btn.dataset.day);render();$('week').querySelector('[aria-pressed=true]').focus({preventScroll:true})
+ via=null;day=Number(btn.dataset.day);trackChoice();render();$('week').querySelector('[aria-pressed=true]').focus({preventScroll:true})
 };
 $('lessons').onclick=e=>{
  const btn=e.target.closest('[data-slot]');if(!btn)return;
- slot=Number(btn.dataset.slot);render();
+ via=null;slot=Number(btn.dataset.slot);trackChoice();render();
  if(matchMedia('(max-width:850px)').matches){$('details').focus({preventScroll:true});$('details').scrollIntoView({block:'start'})}
  else $('lessons').querySelector('[aria-pressed=true]').focus({preventScroll:true});
 };
 $('details').onclick=e=>{
  const id=active();
+ const choice=e.target.closest('[data-alt]');
+ if(choice){
+   via=active();slot=+choice.dataset.alt;logEvent('Выбор замены',active(),via);
+   render();$('details').focus();return;
+ }
  if(e.target.id==='book'){
-  if(data.items[id])return;
-  data.items[id]=data.next++;save();render();
+  read();if(data.items[id]||!classes[slot].cap){render();return;}
+  data.items[id]=data.next++;logEvent('Запись',id,via,data.items[id]);via=null;save();render();
   status('Учебная запись подтверждена. Она доступна в разделе «Мои записи».');
  }else if(e.target.id==='lead'){
-  if(!data.leads.includes(id))data.leads.push(id);
-  save();card();status('Обращение сохранено в браузере. Место осталось свободным.');
+  if(!data.leads.includes(id))data.leads.push(id);logEvent('Интерес');
+  save();card();status('Интерес отмечен в браузере. Место осталось свободным.');
  }else if(e.target.id==='cancel')cancel(id);
 };
 $('variant').onchange=card;
 $('my').onclick=()=>{$('cancelmsg').textContent='';mine();$('mine').showModal()};
 $('minebody').onclick=e=>{const id=e.target.dataset.cancel;if(id){cancel(id);mine();$('cancelmsg').textContent='Запись отменена. Место снова доступно.'}};
-$('analyt').onclick=()=>$('report').showModal();
+function trackChoice(){
+  logEvent('Выбор сеанса');
+  if(!classes[slot].cap){
+    logEvent('Мест нет');
+    if(other(classes[slot]).length)logEvent('Предложена замена');
+  }
+}
+$('full').onclick=()=>{via=null;slot=4;trackChoice();render();$('details').focus()};
+const locationOf=k=>classes[Number(k.split('_')[1])];
+function panel(){
+ const list=journal,nums=t=>list.filter(x=>x.action===t);
+ const activeTickets=nums('Запись').filter(x=>data.items[x.id]===x.bid);
+ const totals=[['Нет мест',nums('Мест нет').length],['Предложения',nums('Предложена замена').length],['Выбор замены',nums('Выбор замены').length],['Записи',nums('Запись').length],['Отмены',nums('Отмена').length],['Визиты',nums('Визит').length]];
+ let out='<p>Действия на этой странице с момента открытия. Это учебный журнал одного браузера. Показатели эксперимента находятся во вкладке «Контрольные данные».</p><div class="step">'+totals.map(x=>'<div><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join('')+'</div>';
+ out+='<h2>По филиалам</h2><table><tr><th>Адрес</th><th>Записи</th><th>Из других</th><th>Визиты</th></tr>';
+ for(const addr of new Set(classes.map(m=>m.address))){
+   const n=nums('Запись').filter(x=>locationOf(x.id).address===addr);
+   out+='<tr><td>'+addr+'</td><td>'+n.length+'</td><td>'+n.filter(x=>x.origin&&locationOf(x.origin).address!==addr).length+'</td><td>'+nums('Визит').filter(x=>locationOf(x.id).address===addr).length+'</td></tr>';
+ }
+ out+='</table><p class="summary">Переход между филиалами входит в число записей один раз. Уникальных посетителей с учебной явкой в этом сеансе — '+Number(nums('Визит').length>0)+'.</p>';
+ for (const x of activeTickets)if(!nums('Визит').some(y=>y.bid===x.bid)){
+   out+='<button class="visit" data-visit="'+x.bid+'">Смоделировать явку по записи № '+x.bid+'</button> ';
+ }
+ out+='<h2>Журнал действий</h2>'+(list.length?'<ol>'+list.slice(-25).reverse().map(x=>'<li>'+x.time+' · '+x.action+' · '+locationOf(x.id).address+' · '+locationOf(x.id).time+(x.bid?' · № '+x.bid:'')+'</li>').join('')+'</ol>':'<p>Выберите занятие в расписании. Здесь появится история действий.</p>');
+ $('activity').innerHTML=out;
+}
+$('activity').onclick=e=>{
+ const bid=+e.target.dataset.visit;
+ const x=journal.find(y=>y.bid===bid&&y.action==='Запись');
+ if(x&&data.items[x.id]===bid&&!journal.some(y=>y.bid===bid&&y.action==='Визит')){
+   logEvent('Визит',x.id,x.origin,bid);delete data.items[x.id];save();render();panel();
+ }
+};
+function switchTo(page){
+ for(const btn of $('tabs').children){
+  const on=btn.dataset.page===page;
+  $(btn.dataset.page).hidden=!on;btn.setAttribute('aria-pressed',String(on));
+ }
+}
+$('tabs').onclick=e=>{if(e.target.dataset.page)switchTo(e.target.dataset.page)};
+$('analyt').onclick=()=>{panel();switchTo('activity');$('report').showModal()};
+
 document.querySelectorAll('dialog').forEach(dialog=>{
  dialog.querySelector('.close').onclick=()=>dialog.close();
  dialog.addEventListener('click',e=>{if(e.target===dialog){
