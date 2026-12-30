@@ -50,7 +50,10 @@ def prepare():
                 ("09:00","Пилатес","Анна Левина","Зал 1","Садовая, 12", 4, 700),
                 ("12:30","Мягкая растяжка","Мария Соколова","Зал 2","Садовая, 12", 2, 700),
                 ("18:00","Пилатес","Вера Орлова","Зал 3","Лесная, 7", 1, 1100),
-                ("20:00","Здоровая спина","Мария Соколова","Зал 2","Садовая, 12", 6, 1100)
+                ("20:00","Здоровая спина","Мария Соколова","Зал 2","Садовая, 12", 6, 1100),
+                ("19:00","Пилатес","Вера Орлова","Зал 3","Лесная, 7",0,1100),
+                ("19:15","Пилатес","Ирина Миронова","Зал 4","Мира, 9",3,1100),
+                ("20:15","Пилатес","Вера Орлова","Зал 3","Лесная, 7",2,1100)
             ], 1):
                 key = int(day.replace("-", "")) * 10 + n
                 db.execute("INSERT OR IGNORE INTO lesson VALUES(?,?,?,?,?,?,?,?,1)",
@@ -86,18 +89,18 @@ def log(visitor, kind, booking=None, experiment=None, event_id=None):
 
 
 @transaction.atomic
-def assign(visitor, channel, free):
+def assign(visitor, channel, free, branch="studio"):
     old = one("SELECT * FROM exposure WHERE visitor=%s AND experiment=%s", visitor, EXPERIMENT)
     if old:
         return old["variant"]
     variant = pick("AB" if EXPERIMENT == "layout" else "TF")
     query("INSERT INTO exposure VALUES(%s,%s,%s,%s,%s,%s,%s)",
-          EXPERIMENT,visitor,variant,int(time.time()),channel,"studio",free)
+          EXPERIMENT,visitor,variant,int(time.time()),channel,branch,free)
     return variant
 
 
 @transaction.atomic
-def reserve(visitor, lesson, version, request_id):
+def reserve(visitor, lesson, version, request_id, via=None):
     # Сначала ищем результат запроса. Повтор после потери ответа не занимает новое место.
     prev = one("SELECT * FROM receipt WHERE visitor=%s AND request_id=%s",visitor,request_id)
     if prev:
@@ -119,6 +122,10 @@ def reserve(visitor, lesson, version, request_id):
               visitor,EXPERIMENT,lesson,version)
         bid = one("SELECT last_insert_rowid() AS id")["id"]
         log(visitor,"confirmed",bid)
+        if via:
+            query("""UPDATE alternative SET booking_id=%s WHERE visit_id=%s AND visitor=%s
+                     AND destination=%s AND picked_at IS NOT NULL AND booking_id IS NULL""",
+                     bid,via,visitor,lesson)
     query("INSERT INTO receipt VALUES(%s,%s,%s,%s,%s)",visitor,request_id,lesson,version,bid)
     return ("existing" if active else "created"),bid
 
@@ -174,16 +181,16 @@ def schedule(request):
     lessons=query(LESSON+"WHERE l.day=%s ORDER BY l.start",day)
     item=next((m for m in lessons if str(m['id'])==key),lessons[0])
     channel=request.GET.get("utm_source","direct")
-    variant=assign(visitor,channel if channel in ("search","social","direct","partner") else "other",item["free"])
+    variant=assign(visitor,channel if channel in ("search","social","direct","partner") else "other",item["free"],item["address"])
     bookings=query("""SELECT b.id,b.lesson_id,b.version,b.state,l.title,l.day,l.start,o.price
       FROM booking b JOIN lesson l ON b.lesson_id=l.id
       JOIN offer o ON b.lesson_id=o.lesson_id AND b.version=o.version
       WHERE b.visitor=%s AND b.state='confirmed' ORDER BY b.id DESC""",visitor)
-    notes={"full":"Последнее место занято. Выберите другое время.",
+    notes={"full":"Место занято. Проверьте ближайшие занятия.",
            "stale":"Условия изменились. Проверьте цену и подтвердите выбор заново.",
            "conflict":"Запрос уже использован. Проверьте данные.",
            "cancelled":"Запись отменена. Место снова доступно.",
-           "lead":"Обращение принято. Место за вами не закреплено.",
+           "lead":"Интерес отмечен. Данные для связи не собираются, место свободно.",
            "ok":"Запись подтверждена.","replay":"Запрос уже обработан. Проверьте свои записи.",
            "existing":"Вы уже записаны на это занятие."}
     ctx=dict(item=item,lessons=lessons,day=day,days=[(d,date_label(d))for d in week[:7]],
@@ -191,6 +198,12 @@ def schedule(request):
              booked=any(b['lesson_id']==item['id'] for b in bookings),
              request_id=uuid.uuid4().hex, note=notes.get(request.GET.get("message")),
              experiment=EXPERIMENT)
+    via=request.GET.get("via","")[:32]
+    if via and one("SELECT visit_id FROM alternative WHERE visit_id=%s AND visitor=%s AND destination=%s",via,visitor,item["id"]):
+        query("UPDATE alternative SET picked_at=coalesce(picked_at,%s) WHERE visit_id=%s AND visitor=%s",int(time.time()),via,visitor)
+        ctx["via"]=via
+    if not item["free"] and not ctx["booked"]:
+        ctx["alternatives"]=alternatives(item,visitor)
     part=request.headers.get("X-Schedule")=="1"
     response=render(request,"panel.html" if part else "index.html",ctx)
     response.set_signed_cookie("studio",visitor,salt="studio-v1",httponly=True,samesite="Lax")
@@ -215,7 +228,7 @@ def action(request):
     key=values["request_id"].hex
     op=request.POST.get("op","")
     if op=="book":
-        status,bid=reserve(visitor,lid,values["version"],key)
+        status,bid=reserve(visitor,lid,values["version"],key,request.POST.get("via","")[:32])
         msg="ok" if status=="created" else status
     elif op=="cancel":
         bid=request.POST.get("booking","")
@@ -235,16 +248,82 @@ def action(request):
 urlpatterns=[path("",schedule),path("action/",action)]
 
 
+@transaction.atomic
+def alternatives(source,visitor):
+    """Список предложений, выданных сервером. Наличие места проверяется вновь при записи."""
+    rows=query(LESSON+""" WHERE l.day=%s AND l.title=%s AND l.id<>%s
+       AND o.price<=%s AND o.terms=%s
+       AND NOT EXISTS (SELECT 1 FROM booking b WHERE b.visitor=%s AND b.lesson_id=l.id AND b.state!='cancelled')""",
+       source["day"],source["title"],source["id"],source["price"],source["terms"],visitor)
+    def minute(x):
+        h,m=map(int,x["start"].split(":"))
+        return 60*h+m
+    def rank(x):
+        return (x["address"]!=source["address"],abs(minute(x)-minute(source)),x["price"],x["id"])
+    shown=sorted((r for r in rows if r["free"]>0),key=rank)[:3]
+    episode=uuid.uuid4().hex
+    for r in shown:
+        r["via"]=uuid.uuid4().hex
+        query("""INSERT INTO alternative(visit_id,episode,visitor,origin,destination,available,offered_at)
+              VALUES(%s,%s,%s,%s,%s,%s,%s)""",r["via"],episode,visitor,source["id"],r["id"],r["free"],int(time.time()))
+    return shown
+
+
+@transaction.atomic
+def import_status(filename):
+    """Учебная выгрузка. Повторный импорт не меняет состояние уже обработанной записи."""
+    import csv
+    from collections import Counter
+    totals=Counter()
+    with open(filename,encoding="utf-8-sig",newline="") as stream:
+        for row in csv.DictReader(stream,delimiter=";"):
+            key=row["event_id"].strip()
+            bid=int(row["booking_id"])
+            kind=row["state"]
+            if not key or kind not in ("attended","cancelled"):
+                raise ValueError("Нужны код события и допустимый статус")
+            old=one("SELECT * FROM crm_receipt WHERE event_id=%s",key)
+            if old:
+                if (old["booking_id"],old["state"])!=(bid,kind):
+                    raise ValueError("Разные данные для одного события")
+                totals["repeat"]+=1
+                continue
+            booking=one("SELECT state FROM booking WHERE id=%s",bid)
+            if not booking:
+                totals["unknown"]+=1
+                continue
+            result=("applied" if transition(bid,kind) else
+                    "same" if booking["state"]==kind else "conflict")
+            totals[result]+=1
+            query("INSERT INTO crm_receipt VALUES(%s,%s,%s,%s)",key,bid,kind,result)
+    return dict(totals)
+
+
+def network_report():
+    return one("""SELECT count(DISTINCT a.visitor) AS offered,
+        count(DISTINCT CASE WHEN a.picked_at IS NOT NULL THEN a.visitor END) AS selected,
+        count(DISTINCT b.visitor) AS confirmed,
+        count(DISTINCT CASE WHEN b.state='attended' THEN b.visitor END) AS arrived,
+        count(DISTINCT CASE WHEN b.state='cancelled' THEN b.id END) AS cancellations,
+        count(DISTINCT CASE WHEN f.address!=t.address THEN b.id END) AS transfers
+        FROM alternative a JOIN lesson f ON f.id=a.origin JOIN lesson t ON t.id=a.destination
+        LEFT JOIN booking b ON b.id=a.booking_id""")
+
+
 def main():
     prepare()
     args=sys.argv[1:]
     if not args or args[0]=="serve":
         port=int(args[1]) if len(args)==2 else 8000
         execute_from_command_line([sys.argv[0],"runserver",f"127.0.0.1:{port}","--noreload"])
+    elif args[0]=="import-crm":
+        print(import_status(args[1]))
+    elif args[0]=="network":
+        print(network_report())
     elif args[0]=="report":
         with transaction.atomic():
             query("INSERT OR REPLACE INTO cutoff VALUES(1,%s)",int(time.time()))
-            print("Показы",query("SELECT experiment,variant,count(*) n FROM exposure GROUP BY 1,2"))
+            print("Назначения",query("SELECT experiment,variant,count(*) n FROM exposure GROUP BY 1,2"))
             print("За семь суток",query("SELECT * FROM conversion_7d"))
     elif args[0]=="list":
         for row in query("SELECT id,lesson_id,state FROM booking ORDER BY id DESC LIMIT 30"):
@@ -254,7 +333,7 @@ def main():
     elif args[0]=="price":
         update_price(int(args[1]),int(args[2]))
     else:
-        raise SystemExit("Команды: serve, report, list, price, attend, cancel")
+        raise SystemExit("Команды: serve, report, list, price, attend, cancel, import-crm, network")
 
 
 if __name__=="__main__":

@@ -22,3 +22,14 @@ CREATE TABLE IF NOT EXISTS receipt (
  version INTEGER NOT NULL, booking_id INTEGER NOT NULL REFERENCES booking,
  PRIMARY KEY(visitor,request_id)
 );
+
+CREATE TABLE IF NOT EXISTS alternative(
+ visit_id TEXT PRIMARY KEY, episode TEXT NOT NULL, visitor TEXT NOT NULL,
+ origin INTEGER NOT NULL REFERENCES lesson, destination INTEGER NOT NULL REFERENCES lesson,
+ available INTEGER NOT NULL CHECK(available>0), offered_at INTEGER NOT NULL, picked_at INTEGER,
+ booking_id INTEGER UNIQUE REFERENCES booking, CHECK(origin<>destination)
+);
+CREATE TABLE IF NOT EXISTS crm_receipt(
+ event_id TEXT PRIMARY KEY, booking_id INTEGER NOT NULL REFERENCES booking,
+ state TEXT NOT NULL, outcome TEXT NOT NULL
+);
